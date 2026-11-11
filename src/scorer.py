@@ -34,4 +34,18 @@ def plain_similarity(words, wv):
     return np.array(scores)
 
 
+def trained_scores(words, wv, model):
+    """
+    same output as plain_similarity (1,820 scores), but the scores come from
+    a trained GroupScorer (see src/model.py and train.py).
+    """
+    import torch
+    from src.features import word_features
+
+    x = torch.tensor(word_features(words, wv)).unsqueeze(0)
+    model.eval()
+    with torch.no_grad():
+        return model(x)[0].numpy()
+
+
 

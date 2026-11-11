@@ -54,7 +54,26 @@ class Numberbatch(Embedding):
 
 
 
-EMBEDDINGS = {"glove": GloVe, "numberbatch": Numberbatch}
+class SentenceBERT(Embedding):
+    def __init__(self, model="all-MiniLM-L6-v2"):
+        super().__init__()
+        from sentence_transformers import SentenceTransformer
+
+        self.model = SentenceTransformer(model)
+        self.dim = self.model.get_sentence_embedding_dimension()
+
+    def vec(self, word):
+        # reads any text, so multi-word answers like "carry on" are never missing
+        self.total += 1
+        return self.model.encode(word.lower())
+
+    def vectors(self, words):
+        # encode all 16 words at once, much faster than one at a time
+        self.total += len(words)
+        return self.model.encode([w.lower() for w in words])
+
+
+EMBEDDINGS = {"glove": GloVe, "numberbatch": Numberbatch, "sbert": SentenceBERT}
 
 
 def get_embedding(name):
