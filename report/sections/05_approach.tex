@@ -1,0 +1,39 @@
+\section{Approach}
+\label{sec:approach}
+
+% Sources: pipeline and assumptions slides; src/embeddings.py, src/solvers.py;
+% the method part at the top of each experiments/hypothesisN_results.md
+
+\subsection{Word embeddings and assumptions}
+% Owner: Shamim
+% GloVe glove-wiki-gigaword-100 (100 dims, Wikipedia + news) \citep{pennington2014glove}
+% Numberbatch 19.08 (300 dims, ConceptNet + retrofitting) \citep{speer2017conceptnet}
+\todo{write}
+
+\subsection{Scoring a group (H1)}
+% Owner: Shamim
+% plain similarity = mean of the 6 pairwise cosines; the trained network and its features
+\todo{write}
+
+\subsection{Solvers: greedy vs.\ whole-board (H2)}
+% Owner: Michelle
+% 1,820 possible groups; 2,627,625 full boards
+% greedy: take the best group, remove groups that overlap it, repeat
+% whole-board: pick the board with the highest total score
+% how all boards are listed: each next group must contain the lowest unused word
+\todo{write}
+
+\subsection{Feedback player (H3)}
+% Owner: Michelle
+% prior over boards: P(board) proportional to exp(total score / T), T = 0.05
+% marginal of a group = total probability of the boards that contain it; guess the highest
+% feedback filters boards: correct keeps boards with that group,
+% one away keeps boards with a group sharing exactly 3 words, wrong keeps boards with no such group
+% no-feedback player: same first marginals, never updated
+% guessing orders: most confident, best group of the top board, random group of the top board
+\todo{write}
+
+% the update rule, if you want it as an equation
+\begin{equation}
+P(b) \propto \exp\!\left(\frac{1}{T}\sum_{g \in b} s(g)\right)
+\end{equation}

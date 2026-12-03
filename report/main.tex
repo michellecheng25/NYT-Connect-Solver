@@ -1,0 +1,58 @@
+\documentclass[11pt]{article}
+
+% page margins
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+% figures and nicer tables
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+% colors, used by \todo
+\usepackage{xcolor}
+% math
+\usepackage{amsmath}
+\usepackage{amssymb}
+% citations: \citet{key} gives "Name (2014)", \citep{key} gives "(Name, 2014)"
+\usepackage[numbers]{natbib}
+% clickable links; load last
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+
+% figures live in report/figures/
+\graphicspath{{figures/}}
+
+% quick placeholder for unfinished text; shows up red in the PDF
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\begin{document}
+
+% ---------- Page 0: Table of Contents ----------
+\pagenumbering{roman}
+\setcounter{page}{0}
+\tableofcontents
+\clearpage
+
+% ---------- Page 1: Title and Authors ----------
+\input{sections/00_title}
+\clearpage
+
+% ---------- Page 2: Checklist and links ----------
+\input{sections/01_checklist}
+\clearpage
+
+% ---------- Report body ----------
+\pagenumbering{arabic}
+\input{sections/02_problem}
+\input{sections/03_roles}
+\input{sections/04_related_work}
+\input{sections/05_approach}
+\input{sections/06_experiments}
+\input{sections/07_discussion}
+\input{sections/08_lessons}
+\input{sections/09_challenges}
+\input{sections/10_tools_and_ai}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

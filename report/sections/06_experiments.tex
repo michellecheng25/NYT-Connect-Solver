@@ -1,0 +1,64 @@
+\section{Experiments and Evaluation}
+\label{sec:experiments}
+
+\subsection{Setup}
+% Owner: Chris (statistics) + everyone checks
+% data: 628 puzzles split by date: 439 train / 94 validation / 95 test
+% which puzzles each part is reported on:
+%   H1 on test (the network trains on train);
+%   H2 on all 628 (nothing is tuned);
+%   H3 on test first (the temperature was tuned on train), all 628 as a check
+% metrics: groups found (0-4), puzzles solved/won, mistakes, words placed correctly
+% statistics: bootstrap 95% CIs (10,000 resamples), paired bootstrap + Wilcoxon, exact McNemar
+\todo{write}
+
+\subsection{H1: trained vs.\ plain scorer}
+% Owner: Shamim
+% source: experiments/hypothesis1_results.md
+\todo{write, table, figure}
+
+\subsection{H2: whole-board vs.\ greedy}
+% Owner: Michelle
+% source: experiments/hypothesis2_results.md, results/h2_numberbatch_all.csv
+% key numbers (all 628): greedy 1.07 vs whole-board 1.24 groups, +0.17, p < 0.001; solved 7.3% vs 11.3%
+\todo{write}
+
+% example of how a results table looks; replace the numbers with your own
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Solver & Groups found (of 4) & Puzzles solved \\
+\midrule
+Greedy & \todo{} & \todo{} \\
+Whole-board & \todo{} & \todo{} \\
+\bottomrule
+\end{tabular}
+\caption{H2 on all 628 puzzles with plain Numberbatch. \todo{add CIs}}
+\label{tab:h2}
+\end{table}
+
+\subsection{H3: feedback vs.\ no feedback}
+% Owner: Michelle
+% source: experiments/hypothesis3_results.md, results/h3_numberbatch_test.csv
+% key numbers (95 test puzzles): 1.54 -> 1.85 groups (+0.32, p = 0.001); wins 20% -> 31%
+% all 628 as a check: +0.44 groups, 26% -> 39%
+% guessing orders (test): random order -0.29 groups (p = 0.002); top-board rule ties
+\todo{write}
+
+\subsection{Results by difficulty color and group type}
+% Owner: Chris
+\todo{write}
+
+% how to add a figure: save it as PDF into report/figures/, then
+% \begin{figure}[h]
+%   \centering
+%   \includegraphics[width=0.8\textwidth]{h3_feedback.pdf}
+%   \caption{...}
+%   \label{fig:h3}
+% \end{figure}
+
+\subsection{Computation time}
+% per puzzle on an Apple M3: scoring 8.8 ms, greedy 0.2 ms, whole-board 29 ms,
+% no-feedback game 74 ms, feedback game 122 ms
+\todo{write}
