@@ -4,36 +4,55 @@
 % Sources: pipeline and assumptions slides; src/embeddings.py, src/solvers.py;
 % the method part at the top of each experiments/hypothesisN_results.md
 
-\subsection{Word embeddings and assumptions}
-% Owner: Shamim
-% GloVe glove-wiki-gigaword-100 (100 dims, Wikipedia + news) \citep{pennington2014glove}
-% Numberbatch 19.08 (300 dims, ConceptNet + retrofitting) \citep{speer2017conceptnet}
+\subsection{Word embeddings}
+
 \todo{write}
 
 \subsection{Scoring a group (H1)}
-% Owner: Shamim
-% plain similarity = mean of the 6 pairwise cosines; the trained network and its features
+
 \todo{write}
 
 \subsection{Solvers: greedy vs.\ whole-board (H2)}
-% Owner: Michelle
-% 1,820 possible groups; 2,627,625 full boards
-% greedy: take the best group, remove groups that overlap it, repeat
-% whole-board: pick the board with the highest total score
-% how all boards are listed: each next group must contain the lowest unused word
-\todo{write}
+
+Every group of four words gets a score, and we assume a higher score means the group is more likely to be real. A solver uses these scores to build a board: four groups of four that use every word exactly once. Both solvers use the same scores.
+
+\paragraph{Greedy solver.}
+The greedy solver picks the highest-scoring group, removes its words, and repeats until it has four groups. Each group is final as soon as it is picked, so the solver never revisits a choice. If the top group is a trap, such as three real members plus one word that belongs somewhere else, the greedy solver takes it anyway. That one wrong word is then missing from its real group, so a single mistake can ruin two groups.
+
+\paragraph{Whole-board solver.}
+The whole-board solver looks at all 2,627,625 possible boards and picks the one whose four groups have the highest total score. A trap group might score highest on its own, but if taking it leaves the other twelve words in bad groups, a different board will have a higher total. Because every word must be used exactly once, the choice of one group affects all the others, and the whole-board solver takes that into account.
+
+To make sure each board is counted only once, the search always builds the next group around the first word that has not been used yet. The list of boards is the same for every puzzle, so we build it once and reuse it.
 
 \subsection{Feedback player (H3)}
-% Owner: Michelle
-% prior over boards: P(board) proportional to exp(total score / T), T = 0.05
-% marginal of a group = total probability of the boards that contain it; guess the highest
-% feedback filters boards: correct keeps boards with that group,
-% one away keeps boards with a group sharing exactly 3 words, wrong keeps boards with no such group
-% no-feedback player: same first marginals, never updated
-% guessing orders: most confident, best group of the top board, random group of the top board
-\todo{write}
 
-% the update rule, if you want it as an equation
-\begin{equation}
-P(b) \propto \exp\!\left(\frac{1}{T}\sum_{g \in b} s(g)\right)
-\end{equation}
+The real game is played one guess at a time, and after each guess the game says \emph{correct}, \emph{one away}, or \emph{wrong}. The player uses this feedback to update which boards are still possible.
+
+\paragraph{Board probabilities.}
+Each possible board is assigned a probability. We assume that real groups receive higher scores, so boards composed of real groups should have higher total scores. Board probabilities are obtained by applying a softmax with temperature to the board totals. The temperature was tuned on the training puzzles only, over $\{0.01, 0.02, 0.05, 0.1, 0.2\}$, and we use $T = 0.05$ throughout.
+
+\paragraph{Choosing a guess.}
+The player guesses one group at a time. To estimate how likely a group is to be one of the four real groups, it adds up the probabilities of every board that contains that group. The player guesses the group with the highest total that it has not already tried and that does not use words from groups it has already solved. This favors groups that show up in many likely boards, not just in the single best one.
+
+\paragraph{Using the feedback.}
+After each guess, the player throws out every board that disagrees with the game's answer:
+\begin{itemize}
+  \item \textbf{correct}: keep only boards that contain the guessed group;
+  \item \textbf{one away}: keep only boards where exactly three of the guessed words are in the same group;
+  \item \textbf{wrong}: keep only boards where no three of the guessed words are in the same group.
+\end{itemize}
+The probabilities of the boards that are left are then scaled up so they add up to 100\%, the group totals are recalcuated, and the player picks its next guess from them. The game ends when all four groups are found or after four mistakes.
+
+\paragraph{Player without feedback.}
+To see how much the feedback helps, we compare against a player that starts with exactly the same probabilities but never updates them. It still follows the rules: words from a solved group leave the board, and it never repeats a guess. But it ignores what ``one away'' and ``wrong'' tell it. Because both players start from the same scores, any difference between them comes from using the feedback.
+
+\paragraph{Guessing orders.}
+We also tested whether the order of guesses matters. Using the feedback player, we compared three ways to pick the next guess:
+\begin{itemize}
+  \item \textbf{most confident}: the group with the highest total probability, as described above
+  \item \textbf{top board, best group}: take the single most likely board that is left and guess its highest-scoring group
+  \item \textbf{top board, random group}: take the same board, but guess one of its groups at random.
+\end{itemize}
+
+\paragraph{Speed.}
+A full game takes about 0.1 seconds per puzzle, with or without feedback.
