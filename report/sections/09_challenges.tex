@@ -3,7 +3,28 @@
 
 
 \subsection{Challenges}
-\todo{write}
 
-\subsection{Goals not achieved}
-\todo{write}
+\paragraph{Many connections are not about meaning.}
+The hardest problem in the project is one we could not solve. Every scorer we built rests on
+word embeddings which measure similarity of meaning. A large share of
+Connections groups are not linked by meaning at all. On our 100 tagged test groups, the best
+scorer, plain Numberbatch, misses every single knowledge group (18 of 18) and every single
+wordplay group (15 of 15), and 11 of 12 fill-in-the-blank groups. Across all 45 non-meaning
+groups it fails on 44, or 98\%, against 56\% of the meaning groups. The effect is clearest on
+purple, the hardest color, where Numberbatch's average rank for the real group is 969 out of
+1{,}820, which is worse than ranking the groups at random, and where no real group ever
+reaches the top 10. A solver that cannot see spelling, sound, or cultural knowledge is capped
+well below a human player, and no amount of training on past puzzles lifted that cap.
+
+
+\paragraph{Did Not Prove First Hypothesis.}
+We expected training to beat plain similarity, and expected the gain to be largest on
+the non-meaning groups described. However, training helped only GloVe, the
+weakest embedding on meaning groups. There were no improvements on Numberbatch or Sentence-BERT.
+
+
+\subsection{Future Work}
+
+The feedback player can only remove boards and it cannot correct the scores. If the embeddings
+rate a wordplay group low then every board containing it has a low score throughout the game. We believe that in addition to embeddings that capture meaning, adding features that capture spelling and sound (for example, shared letters, hidden words, or rhymes), and a language
+model that can supply the cultural and trivia knowledge would improve scores for many real groups.
