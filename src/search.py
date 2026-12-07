@@ -1,10 +1,10 @@
-from src.scorer import combinations
+from src.scorer import COMBINATIONS
 
 
 def greedy_search(scores):
     # Consider candidates from highest score to lowest.
     ranked = sorted(
-        range(len(combinations)),
+        range(len(COMBINATIONS)),
         key=lambda i: scores[i],
         reverse=True,
     )
@@ -13,7 +13,7 @@ def greedy_search(scores):
     used_words = set()
 
     for i in ranked:
-        group = frozenset(combinations[i])
+        group = frozenset(COMBINATIONS[i])
 
         # Skip groups containing any already-selected words.
         if group & used_words:
