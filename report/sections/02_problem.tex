@@ -5,14 +5,14 @@
 % Sources: the project proposal (problem statement and hypotheses)
 
 \subsection{The game}
-NYT Connections is a daily word puzzle from the \textit{New York Times}. The game presents 16 words and the player must sort them into four groups of four, where the words in each group share a connection. Each group has a difficulty color: yellow is the easiest, followed by green, blue, and purple, the hardest. The player submits one group of four at a time. The game provides feedback for each guess: the guess is either \emph{correct},{one away} (three of the four words belong to the same group), or \emph{wrong}. A player who makes four mistakes loses.
+NYT Connections is a daily word puzzle from the New York Times. The game presents 16 words and the player must sort them into four groups of four, where the words in each group share a connection. Each group has a difficulty color: yellow is the easiest, followed by green, blue, and purple, the hardest. The player submits one group of four at a time. The game provides feedback for each guess: the guess is either correct,one away (three of the four words belong to the same group), or wrong. A player who makes four mistakes loses.
 
-The puzzle is difficult to solve for serveral reasons. First, the puzzles are built with \emph{trap words}: words that seem to fit more than one group. Second, many connections are not about meaning at all. Groups can depend on wordplay or spelling (for example, words that hide another word), on filling in a blank (words that come before a shared word), or on trivia and cultural knowledge. A solver that only measures how similar words are in meaning will miss these groups.
+The puzzle is difficult to solve for serveral reasons. First, the puzzles are built with trap words: words that seem to fit more than one group. Second, many connections are not about meaning at all. Groups can depend on wordplay or spelling (for example, words that hide another word), on filling in a blank (words that come before a shared word), or on trivia and cultural knowledge. A solver that only measures how similar words are in meaning will miss these groups.
 
 The search space is also large. There are $\binom{16}{4} = 1{,}820$ possible groups of four, and $2{,}627{,}625$ ways to split all 16 words into four groups. A solver must decide which of these full splits is most likely and, while playing, which group to guess next.
 
 \subsection{Research question}
-Our main research question is: \emph{how do training, search methods, and game feedback affect the accuracy of an AI solving NYT Connections puzzles?} The project draws on three course topics: machine learning and neural networks, search and constraint satisfaction, and reasoning under uncertainty with Bayesian methods.
+Our main research question is:how do training, search methods, and game feedback affect the accuracy of an AI solving NYT Connections puzzles? The project draws on three course topics: machine learning and neural networks, search and constraint satisfaction, and reasoning under uncertainty with Bayesian methods.
 
 \subsection{Hypotheses}
 We tested three hypotheses, one for each part of a solver: how it scores a group, how it picks a full solution, and how it plays the game.

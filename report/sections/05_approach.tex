@@ -25,16 +25,13 @@ The whole-board solver looks at all 2,627,625 possible boards and picks the one 
 To make sure each board is counted only once, the search always builds the next group around the first word that has not been used yet. The list of boards is the same for every puzzle, so we build it once and reuse it.
 
 \subsection{Feedback player (H3)}
+\paragraph{Player with feedback.}
+The real game is played one guess at a time, and after each guess the game says correct, one away, or wrong. The player uses this feedback to update which boards are still possible.
 
-The real game is played one guess at a time, and after each guess the game says \emph{correct}, \emph{one away}, or \emph{wrong}. The player uses this feedback to update which boards are still possible.
-
-\paragraph{Board probabilities.}
 Each possible board is assigned a probability. We assume that real groups receive higher scores, so boards composed of real groups should have higher total scores. Board probabilities are obtained by applying a softmax with temperature to the board totals. The temperature was tuned on the training puzzles only, over $\{0.01, 0.02, 0.05, 0.1, 0.2\}$, and we use $T = 0.05$ throughout.
 
-\paragraph{Choosing a guess.}
 The player guesses one group at a time. To estimate how likely a group is to be one of the four real groups, it adds up the probabilities of every board that contains that group. The player guesses the group with the highest total that it has not already tried and that does not use words from groups it has already solved. This favors groups that show up in many likely boards, not just in the single best one.
 
-\paragraph{Using the feedback.}
 After each guess, the player throws out every board that disagrees with the game's answer:
 \begin{itemize}
   \item \textbf{correct}: keep only boards that contain the guessed group;
@@ -53,6 +50,3 @@ We also tested whether the order of guesses matters. Using the feedback player, 
   \item \textbf{top board, best group}: take the single most likely board that is left and guess its highest-scoring group
   \item \textbf{top board, random group}: take the same board, but guess one of its groups at random.
 \end{itemize}
-
-\paragraph{Speed.}
-A full game takes about 0.1 seconds per puzzle, with or without feedback.
