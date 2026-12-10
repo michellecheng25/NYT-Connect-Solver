@@ -14,10 +14,10 @@
 
 \subsection{Solvers: greedy vs.\ whole-board (H2)}
 
-Every group of four words gets a score, and we assume a higher score means the group is more likely to be real. A solver uses these scores to build a board: four groups of four that use every word exactly once. Both solvers use the same scores.
+Every group of four words gets a score, and we assume a higher score means the group is more likely to be real. A solver uses these scores to build a board: four groups of four where each word is used only once. The solvers use the same scores.
 
 \paragraph{Greedy solver.}
-The greedy solver picks the highest-scoring group, removes its words, and repeats until it has four groups. Each group is final as soon as it is picked, so the solver never revisits a choice. If the top group is a trap, such as three real members plus one word that belongs somewhere else, the greedy solver takes it anyway. That one wrong word is then missing from its real group, so a single mistake can ruin two groups.
+The greedy solver picks the highest scoring group, removes its words, and repeats until it has four groups. Each group is final as soon as it is picked, so the solver never revisits a choice. If the top group is a trap, such as three real members plus one word that belongs to a different group, the greedy solver chooses the wrong grouping anyway. That one wrong word is then missing from its real group.
 
 \paragraph{Whole-board solver.}
 The whole-board solver looks at all 2,627,625 possible boards and picks the one whose four groups have the highest total score. A trap group might score highest on its own, but if taking it leaves the other twelve words in bad groups, a different board will have a higher total. Because every word must be used exactly once, the choice of one group affects all the others, and the whole-board solver takes that into account.
@@ -26,7 +26,7 @@ To make sure each board is counted only once, the search always builds the next 
 
 \subsection{Feedback player (H3)}
 \paragraph{Player with feedback.}
-The real game is played one guess at a time, and after each guess the game says correct, one away, or wrong. The player uses this feedback to update which boards are still possible.
+The real game is played by guessing one group at a time, and after each guess the game says correct, one away, or wrong. The player uses this feedback to update which boards are still possible.
 
 Each possible board is assigned a probability. We assume that real groups receive higher scores, so boards composed of real groups should have higher total scores. Board probabilities are obtained by applying a softmax with temperature to the board totals. The temperature was tuned on the training puzzles only, over $\{0.01, 0.02, 0.05, 0.1, 0.2\}$, and we use $T = 0.05$ throughout.
 

@@ -2,49 +2,194 @@
 \label{sec:experiments}
 
 \subsection{Setup}
-% Owner: Chris (statistics) + everyone checks
-% data: 628 puzzles split by date: 439 train / 94 validation / 95 test
-% which puzzles each part is reported on:
-%   H1 on test (the network trains on train);
-%   H2 on all 628 (nothing is tuned);
-%   H3 on test first (the temperature was tuned on train), all 628 as a check
-% metrics: groups found (0-4), puzzles solved/won, mistakes, words placed correctly
-% statistics: bootstrap 95% CIs (10,000 resamples), paired bootstrap + Wilcoxon, exact McNemar
-\todo{write}
+\label{sec:setup}
+
+\paragraph{Data.}
+We use a public dataset of 628 Conenctions puzzles from Hugging Face
+(\url{https://huggingface.co/datasets/eric27n/NYT-Connections}. This dataset lists
+each puzzle's 16 words, its groups, and difficulty level.  The puzzles are split by date into 439 training puzzles (the oldest 70\%), 94 validation puzzles (the
+next 15\%), and 95 test puzzles (the newest 15\%). 
+
+\paragraph{Metrics.}
+\begin{itemize}
+  \item \textbf{Real groups in the top 10} (H1): how many of a puzzle's four
+        real groups are among the 10 highest-scoring candidate groups (0--4).
+        This measures the scorer alone, before any solver is applied.
+  \item \textbf{Groups found} (H2, H3): how many of the four real groups the
+        solver or player gets exactly right (0--4).
+  \item \textbf{Puzzles solved} (H2): the share of puzzles where all four
+        groups are right in a single answer.
+  \item \textbf{Words placed correctly} (H2): partial credit for groups that
+        are close but not exact. Each predicted group is matched to a
+        different real group so that the total overlap is as large as
+        possible, and the overlaps are added up (0--16).
+  \item \textbf{Games won} (H3): the share of games in which the player finds
+        all four groups before making four mistakes.
+  \item \textbf{Mistakes used} (H3): the number of wrong or one-away guesses
+        in a game (0--4).
+\end{itemize}
+We also report the share of real groups found for each difficulty color. The
+solvers never see the colors; they are used only to break down the results.
+
+\subsection{Statistical Methods}
+\label{sec:stats}
+
+Means and differences are reported with 95\% bootstrap confidence intervals:
+we resample the puzzles with replacement 10{,}000 times, recompute the mean
+each time, and take the middle 95\% of the resulting values. Because all
+methods run on the same puzzles, p-values come from a Wilcoxon signed-rank
+test on the per-puzzle differences between two methods. Comparing methods
+puzzle by puzzle removes the effect of puzzle difficulty, since a hard puzzle
+is hard for both. Differences with $p < 0.05$ are called significant. All
+random steps use fixed seeds, so every result can be reproduced exactly.
 
 \subsection{H1: trained vs.\ plain scorer}
+\label{sec:h1}
 % Owner: Shamim
 % source: experiments/hypothesis1_results.md
 \todo{write, table, figure}
 
 \subsection{H2: whole-board vs.\ greedy}
-% Owner: Michelle
-% source: experiments/hypothesis2_results.md, results/h2_numberbatch_all.csv
-% key numbers (all 628): greedy 1.07 vs whole-board 1.24 groups, +0.17, p < 0.001; solved 7.3% vs 11.3%
-\todo{write}
+\label{sec:h2}
 
-% example of how a results table looks; replace the numbers with your own
-\begin{table}[h]
+We compare the greedy solver with the whole-board solver (Section~\ref{sec:approach}), both
+using plain Numberbatch scores. Each solver produces a single answer with no feedback. Because
+neither solver is trained or tuned, no puzzle influenced either method, so we evaluate on all
+628 puzzles. Results on the 95 test puzzles alone are reported as a check.
+
+\begin{table}[htbp]
 \centering
-\begin{tabular}{@{}lcc@{}}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
 \toprule
-Solver & Groups found (of 4) & Puzzles solved \\
+ & Groups found (of 4) & Puzzles solved & Words placed correctly (of 16) \\
 \midrule
-Greedy & \todo{} & \todo{} \\
-Whole-board & \todo{} & \todo{} \\
+Greedy      & 1.07 [0.99, 1.16] & 7.3\% [5.3, 9.4]   & 11.58 [11.40, 11.76] \\
+Whole-board & \textbf{1.24} [1.15, 1.34] & \textbf{11.3\%} [8.9, 13.9] & \textbf{11.92} [11.74, 12.11] \\
+\midrule
+Difference  & $+0.17$ [$+0.10$, $+0.24$] & $+4.0$ points [$+1.9$, $+6.1$] & $+0.34$ [$+0.21$, $+0.48$] \\
+Wilcoxon $p$ & $< 0.001$ & $< 0.001$ & $< 0.001$ \\
 \bottomrule
 \end{tabular}
-\caption{H2 on all 628 puzzles with plain Numberbatch. \todo{add CIs}}
+\caption{H2 on all 628 puzzles with plain Numberbatch scores. Means with 95\% bootstrap
+confidence intervals.}
 \label{tab:h2}
 \end{table}
 
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Color & Greedy & Whole-board & Gain (points) \\
+\midrule
+Yellow (easiest) & 43.5\% & 47.8\% & $+4.3$ \\
+Green            & 34.1\% & 38.9\% & $+4.8$ \\
+Blue             & 18.3\% & 23.4\% & $+5.1$ \\
+Purple (hardest) & 11.3\% & 14.3\% & $+3.0$ \\
+\bottomrule
+\end{tabular}
+\caption{H2: share of real groups found, by difficulty color (all 628 puzzles).}
+\label{tab:h2-color}
+\end{table}
+
+The whole-board solver does better than the greedy solver on all three metrics
+(Table~\ref{tab:h2}). It finds 0.17 more real groups per puzzle, solves 11.3\% of puzzles
+instead of 7.3\%, and places 0.34 more words in the right group, and all three differences are
+significant. The gain appears for every difficulty color (Table~\ref{tab:h2-color}).
+
+On the 95 test puzzles alone, the whole-board solver again finds more groups ($+0.30$,
+$p < 0.001$) and places more words correctly ($+0.61$, $p < 0.001$). It also solves more
+puzzles (11.6\% vs.\ 6.3\%), but with only 95 puzzles this difference is not significant
+($p = 0.06$). As a robustness check, we repeated the comparison with plain GloVe scores on all
+628 puzzles: the whole-board solver again finds more groups ($+0.15$, $p < 0.001$).
+
 \subsection{H3: feedback vs.\ no feedback}
-% Owner: Michelle
-% source: experiments/hypothesis3_results.md, results/h3_numberbatch_test.csv
-% key numbers (95 test puzzles): 1.54 -> 1.85 groups (+0.32, p = 0.001); wins 20% -> 31%
-% all 628 as a check: +0.44 groups, 26% -> 39%
-% guessing orders (test): random order -0.29 groups (p = 0.002); top-board rule ties
-\todo{write}
+\label{sec:h3}
+
+We compare the feedback player with the player that does not use feedback
+(Section~\ref{sec:approach}). Both start from the same plain Numberbatch scores and the same
+temperature, $T = 0.05$, and play the full game with four mistakes allowed. Because the
+temperature was tuned on the training puzzles, we report results on the 95 test puzzles. Results
+on all 628 puzzles are reported only as a consistency check.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & No feedback & Feedback & Difference & Wilcoxon $p$ \\
+\midrule
+Groups found (of 4) & 1.54 [1.25, 1.83] & \textbf{1.85} [1.55, 2.17] & $+0.32$ [$+0.15$, $+0.50$] & 0.001 \\
+Games won           & 20.0\% [12.6, 28.4] & \textbf{30.5\%} [21.1, 40.0] & $+10.5$ points [$+5.3$, $+16.8$] & 0.002 \\
+Mistakes used (of 4) & 3.41 [3.15, 3.66] & \textbf{3.18} [2.88, 3.45] & $-0.23$ [$-0.40$, $-0.07$] & 0.011 \\
+\bottomrule
+\end{tabular}
+\caption{H3 on the 95 test puzzles. Means with 95\% bootstrap confidence intervals.}
+\label{tab:h3}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Color & No feedback & Feedback & Gain (points) \\
+\midrule
+Yellow (easiest) & 61.1\% & 63.2\% & $+2.1$ \\
+Green            & 44.2\% & 52.6\% & $+8.4$ \\
+Blue             & 27.4\% & 38.9\% & $+11.6$ \\
+Purple (hardest) & 21.1\% & 30.5\% & $+9.5$ \\
+\bottomrule
+\end{tabular}
+\caption{H3: share of real groups found during the game, by difficulty color (95 test puzzles).}
+\label{tab:h3-color}
+\end{table}
+
+Using feedback improves every game metric (Table~\ref{tab:h3}). On the test puzzles, the
+feedback player finds 0.32 more groups per game, wins 30.5\% of games instead of 20.0\%, and
+uses fewer mistakes, and all three differences are significant. The gain is small on yellow
+groups and largest on blue and purple groups (Table~\ref{tab:h3-color}).
+
+The results on all 628 puzzles agree: the feedback player finds 0.44 more groups ($p < 0.001$)
+and wins 39.2\% of games instead of 25.8\% ($p < 0.001$). These numbers are somewhat higher
+than on the test puzzles, as expected, since they include the training puzzles on which the
+temperature was chosen. As a robustness check with plain GloVe scores on all 628 puzzles,
+feedback again finds more groups ($+0.38$, $p < 0.001$) and wins more games (16.7\% vs.\
+7.6\%, $p < 0.001$).
+
+\paragraph{Guessing orders.}
+Using the feedback player, we compare the three rules for choosing the next guess on the 95
+test puzzles (Table~\ref{tab:orders}).
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Rule & Groups found & Won & Mistakes & Groups found vs.\ most confident \\
+\midrule
+Most confident          & 1.85 & 30.5\% & 3.18 & --- \\
+Top board, best group   & 1.96 & 30.5\% & 3.21 & $+0.11$ [$-0.02$, $+0.24$], $p = 0.14$ \\
+Top board, random group & 1.56 & 28.4\% & 3.22 & $-0.29$ [$-0.50$, $-0.11$], $p = 0.002$ \\
+\bottomrule
+\end{tabular}
+\caption{H3 guessing orders on the 95 test puzzles. The last column gives the difference in
+groups found with a 95\% bootstrap confidence interval and Wilcoxon $p$.}
+\label{tab:orders}
+\end{table}
+
+Guessing the most confident group first finds significantly more groups than guessing a random
+group from the top board ($+0.29$, $p = 0.002$). However, the differences in games won and
+mistakes used are not significant ($p = 0.69$ and $p = 0.50$), so we find no evidence that it
+wastes fewer mistakes. Guessing the highest-scoring group of the top board performs about the
+same as the most confident rule: it finds slightly more groups, but the difference is not
+significant ($p = 0.14$), and both rules win the same share of games.
 
 \subsection{Results by difficulty color and group type}
 % Owner: Chris
