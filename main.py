@@ -1,27 +1,17 @@
-from src.data import load_puzzles;
-from src.embeddings import WordVectors;
-from src.scorer import plain_similarity;
-from src.search import greedy_search
-from src.evaluate import count_correct_groups
+"""Original GloVe and greedy-search terminal demo."""
 
-import numpy as np
-
-
-
-'''def main():
-    wv = WordVectors.load_glove()
-    words = ['SNOW', 'LEVEL', 'SHIFT', 'KAYAK', 'HEAT', 'TAB', 'BUCKS', 'RETURN', 'JAZZ', 'HAIL', 'OPTION', 'RAIN', 'SLEET', 'RACECAR', 'MOM', 'NETS']
-    scores = plain_similarity(words, wv)
-    print(scores[:10])
-    print(len(scores))'''
-
+from src.data import load_puzzles
+from src.embeddings import WordVectors
+from src.scoring.scorer import plain_similarity
+from src.solving.search import greedy_search
+from src.evaluation.evaluate import count_correct_groups
 
 
 def main():
-
     print("Loading GloVe...")
     wv = WordVectors.load_glove()
 
+    # A quick check that the pretrained vectors loaded.
     vector = wv.vec("SNOW")
     print("SNOW vector shape:", vector.shape)
     print("First five numbers:", vector[:5])
@@ -62,6 +52,7 @@ def main():
         print(f"{name}: {', '.join(words)}")
 
 
+    # This is the original demo sample, separate from held-out test results.
     demo_puzzles = puzzles[:10]
     total_correct = 0
     fully_solved = 0
@@ -83,7 +74,6 @@ def main():
     print(f"\nPuzzles evaluated: {count}")
     print(f"Average correct groups: {total_correct / count:.2f}/4")
     print(f"Fully solved: {fully_solved / count:.1%}")
-
 
 
 if __name__ == "__main__":

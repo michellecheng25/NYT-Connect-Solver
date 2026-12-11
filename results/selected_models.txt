@@ -1,0 +1,75 @@
+Model selection
+==============
+
+Data split:
+439 training puzzles
+94 validation puzzles
+95 test puzzles — not evaluated yet
+
+Selection metric:
+Average exact groups found on validation puzzles using greedy search.
+
+Training:
+Frozen pretrained embeddings
+Hidden layers: 128, 32
+Dropout: 0.2
+4 positive + 2 hard-negative + 2 other-negative groups per puzzle
+Maximum epochs: 30
+Early-stopping patience: 5
+Random seed: 42
+
+Learning rates compared:
+0.001 and 0.0003
+
+Both learning rates tied on the selection metric for each embedding.
+Retain the original 0.001 run in both cases.
+
+Selected Sentence-BERT NN:
+Checkpoint: models/sbert_group_scorer.pt
+Learning rate: 0.001
+Saved epoch: 8
+Validation average: 0.394/4
+
+Selected GloVe NN:
+Checkpoint: models/glove_group_scorer.pt
+Learning rate: 0.001
+Saved epoch: 5
+Validation average: 0.489/4
+
+Do not use test results to select or change these models.
+
+
+
+Selected Numberbatch NN:
+Checkpoint: models/numberbatch_group_scorer.pt
+Embedding: numberbatch-en-19.08
+Input features: 606
+Learning rate: 0.0003
+Saved epoch: 2
+Validation average with greedy search: 1.181/4
+Validation fully solved with greedy search: 9/94
+
+Numberbatch learning-rate comparison:
+0.001: 1.160/4 average, 8/94 fully solved
+0.0003: 1.181/4 average, 9/94 fully solved
+Selected 0.0003 because it had the higher validation average.
+
+
+Selected Numberbatch NN:
+Checkpoint: models/numberbatch_group_scorer_more_negatives.pt
+Architecture: feature-based NN
+Learning rate: 0.0003
+Saved epoch: 1
+Training groups per puzzle: 4 correct + 8 hard negatives + 8 other negatives
+Positive loss weight: 4
+
+Validation with greedy search:
+Average correct groups: 1.277/4
+Fully solved: 10/94
+
+Validation with whole-board search:
+Average correct groups: 1.447/4
+Fully solved: 14/94
+
+Selected using average correct groups on validation with greedy search.
+The original NN remains saved for comparison.

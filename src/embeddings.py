@@ -1,15 +1,20 @@
+"""Word representations used by the scorers."""
+
 import numpy as np
 
 
 class Embedding:
+    """Shared word lookup and missing-entry counters."""
     def __init__(self):
         self.missing, self.total = 0, 0
 
     def vectors(self, words):
+        """Return one vector per board entry."""
         return np.array([self.vec(w) for w in words])
 
     def _average(self, keys):
         """Average the vectors of known pieces of a word or phrase."""
+        # Phrases use the average of the pieces present in the vocabulary.
         vs = [self.kv[k] for k in keys if k in self.kv]
 
         if not vs:
@@ -20,6 +25,7 @@ class Embedding:
 
 
 class GloVe(Embedding):
+    """Load the pretrained GloVe vectors through Gensim."""
     def __init__(self, model="glove-wiki-gigaword-100"):
         super().__init__()
         import gensim.downloader as api
@@ -34,6 +40,7 @@ class GloVe(Embedding):
 
 
 class Numberbatch(Embedding):
+    """Load the downloaded English vectors, or their faster local cache."""
     def __init__(
         self,
         path="data/numberbatch-en-19.08.txt.gz",
@@ -57,6 +64,7 @@ class Numberbatch(Embedding):
         self.total += 1
         parts = word.lower().replace("-", " ").split()
 
+        # Try the whole phrase before falling back to its individual words.
         for key in ("_".join(parts), "".join(parts)):
             if key in self.kv:
                 return np.asarray(self.kv[key])
@@ -64,9 +72,33 @@ class Numberbatch(Embedding):
         return self._average(parts)
 
 
+class SentenceBERT(Embedding):
+    """Encode words or phrases with a frozen pretrained Sentence-BERT model."""
+    def __init__(self, model="sentence-transformers/all-MiniLM-L6-v2"):
+        super().__init__()
+        from sentence_transformers import SentenceTransformer
+
+        # CPU avoids the MPS backend crash encountered on this Mac.
+        self.model = SentenceTransformer(model, device="cpu")
+        self.dim = self.model.get_embedding_dimension()
+
+    def vectors(self, words):
+        # Encode entries together, but keep a separate vector for each.
+        self.total += len(words)
+        return self.model.encode(
+            list(words),
+            convert_to_numpy=True,
+            show_progress_bar=False,
+        )
+
+    def vec(self, word):
+        return self.vectors([word])[0]
+
+
 EMBEDDINGS = {
     "glove": GloVe,
     "numberbatch": Numberbatch,
+    "sbert": SentenceBERT,
 }
 
 

@@ -8,4 +8,8 @@ results/*
 !results/.gitkeep
 TODO.md
 NYT Connections Project Proposal.pdf
-experiments
+.venv/
+!results/selected_models.txt
+!results/test_summary.csv
+!results/test_per_puzzle.csv
+!results/test_comparisons.csv

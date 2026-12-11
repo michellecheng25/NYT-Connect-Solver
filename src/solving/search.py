@@ -1,8 +1,9 @@
-from src.scorer import COMBINATIONS
+from src.scoring.scorer import COMBINATIONS
 
 
 def greedy_search(scores):
-    # Consider candidates from highest score to lowest.
+    """Pick the highest-scoring available group until all words are used."""
+    # Preserve candidate order when scores tie, as in the original experiments.
     ranked = sorted(
         range(len(COMBINATIONS)),
         key=lambda i: scores[i],

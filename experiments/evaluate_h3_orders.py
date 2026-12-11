@@ -15,9 +15,9 @@ import os
 import numpy as np
 from src.data import load_puzzles, date_split
 from src.embeddings import get_embedding
-from src.scorer import plain_similarity
-from src.solvers import play_boards, board_totals
-from evaluate_h2 import bootstrap_ci, paired_test, fmt
+from src.scoring.scorer import plain_similarity
+from src.solving.solvers import play_boards, board_totals
+from experiments.evaluate_h2 import bootstrap_ci, paired_test, fmt
 
 COLORS = ["yellow", "green", "blue", "purple"]
 METRICS = ["groups_found", "won", "mistakes"]
