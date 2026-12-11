@@ -8,7 +8,60 @@
 \subsection{Related work}
 % word embeddings: GloVe \citep{pennington2014glove}, ConceptNet Numberbatch \citep{speer2017conceptnet}
 % earlier Connections solvers and LLMs on Connections (from the proposal)
-\todo{write}
+All of our scorers use pretrained word embeddings, which map each word to a vector so that related words have similar
+vectors. The word embeddings we use are GloVe \citep{pennington2014glove}, Sentence-BERT \citep{reimers2019sentence}, 
+and ConceptNet Numberbatch \citep{speer2017conceptnet}. A candidate group is scored by the average cosine similarity of 
+its six word pairs.
+
+\paragraph{GloVe.} Learns vectors from how often words
+appear near each other in a large text corpus. It fits word vectors so that their
+dot products match the logarithm of global word--word co-occurrence counts,
+combining the strengths of count-based methods and local context-window methods
+such as word2vec. We use the 100-dimensional vectors trained on Wikipedia and
+Gigaword. Because GloVe learns only from co-occurrence, it captures how words are
+used in news and encyclopedia text, and each word gets a single vector that mixes
+all of its senses.
+
+\paragraph{Sentence-BERT.}  Fine-tunes BERT in a siamese
+network so that cosine similarity between its output vectors reflects semantic
+similarity, which makes comparing many texts fast enough for search and
+clustering. We use \emph{all-MiniLM-L6-v2}, a small Sentence-BERT model based on
+MiniLM \citep{wang2020minilm} that produces 384-dimensional vectors. Unlike GloVe
+and Numberbatch, it reads any input text, so multi-word answers are never missing,
+but it was trained to compare sentences, and a single Connections word gives it
+no surrounding context to disambiguate.
+
+\paragraph{ConceptNet Numberbatch.} Combines
+distributional embeddings such as word2vec and GloVe with ConceptNet, a knowledge
+graph of everyday facts and relations between words and phrases (for example,
+\emph{is a}, \emph{part of}, \emph{used for}, and \emph{related to}). The vectors
+are adjusted with retrofitting so that words connected in the graph end up close
+together. This adds common-sense and lexical knowledge that raw text statistics
+can miss, such as less common senses of a word. ConceptNet also stores
+multi-word phrases (e.g., \emph{ice\_cream}) as single terms, which matters for
+Connections answers that are phrases. We use the English 300-dimensional
+release (version 19.08).
+
+\paragraph{Connections as a benchmark.}
+\citet{samadarshi2024connecting} use 438 Connections games to evaluate the
+abstract reasoning of large language models, including GPT-4o, Claude 3.5
+Sonnet, and Llama 3.1 405B. Each model must give all four groups at once in a
+single attempt, without the game's feedback. Even the best model, Claude 3.5
+Sonnet, fully solves only 18\% of games, and expert human players do far
+better. Our work differs from theirs because instead of large language
+models, we score groups with pretrained word embeddings and a small scorer
+trained on past puzzles, and our group types follow a similar split into
+meaning, knowledge, wordplay, and fill-in-the-blank groups.
+
+\paragraph{Embeddings, search, and hints.}
+\citet{loredolopez2025nyt} build a benchmark of 358 Connections puzzles and test
+six large language models under three settings: a single attempt, up to four
+retries, and retries with ``one away'' hints. The best model, Claude 3.5 Sonnet,
+solves 11\% of puzzles in a single attempt, far below human players, and the
+hints do not consistently help the models. They also report an embedding-based
+baseline that scores four-word groups by embedding similarity and searches for a
+full board, and show that plain k-means clustering of embeddings fails on an
+example puzzle.
 
 \subsection{Knowledge gap}
 % the angle: most solvers pick one group at a time and ignore the game's feedback;
