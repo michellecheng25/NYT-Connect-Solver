@@ -14,22 +14,22 @@ def group_features(words, embedding):
 
 
 def features_from_vectors(vectors, candidate_indices=None):
-    """Return one feature row per candidate, or only the selected candidates."""
+    """Build one row per candidate, or just the sampled training rows."""
     vectors = np.asarray(vectors, dtype=np.float32)
     if vectors.ndim != 2 or vectors.shape[0] != 16:
         raise ValueError("Expected a vector array with 16 rows.")
 
-    # Normalize each word once; zero vectors remain zero.
+    # Unit-length vectors make dot products equal cosine similarity.
     lengths = np.linalg.norm(vectors, axis=1, keepdims=True)
     vectors = vectors / np.maximum(lengths, 1e-9)
 
-    # Candidate order must match the labels and search algorithms.
+    # Never reorder candidates: row i must match label i and score i.
     candidates = np.asarray(COMBINATIONS)
     if candidate_indices is not None:
         candidates = candidates[candidate_indices]
     groups = vectors[candidates]
 
-    # Average and standard deviation across the four words, per coordinate.
+    # Summarize each vector coordinate across the four words.
     means = groups.mean(axis=1)
     spreads = groups.std(axis=1)
 
@@ -40,7 +40,7 @@ def features_from_vectors(vectors, candidate_indices=None):
         pair_scores.append(similarity)
 
     similarities = np.stack(pair_scores, axis=1)
-    # Sort to ignore word order; this discards which pair had each score.
+    # Keep the six values in sorted order so rearranging words changes nothing.
     similarities.sort(axis=1)
 
     # 2 * vector size + 6: GloVe 206, SBERT 774, Numberbatch 606.

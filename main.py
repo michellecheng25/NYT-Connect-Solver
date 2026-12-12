@@ -11,7 +11,7 @@ def main():
     print("Loading GloVe...")
     wv = WordVectors.load_glove()
 
-    # A quick check that the pretrained vectors loaded.
+    # Show a real vector before running the original demo.
     vector = wv.vec("SNOW")
     print("SNOW vector shape:", vector.shape)
     print("First five numbers:", vector[:5])
@@ -52,7 +52,7 @@ def main():
         print(f"{name}: {', '.join(words)}")
 
 
-    # This is the original demo sample, separate from held-out test results.
+    # These ten early puzzles are a demo sample, not the final test split.
     demo_puzzles = puzzles[:10]
     total_correct = 0
     fully_solved = 0

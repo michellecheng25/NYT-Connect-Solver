@@ -1,5 +1,6 @@
 from datasets import load_dataset
 
+
 def load_puzzles():
     """Return complete puzzles sorted by date, oldest first.
 
@@ -14,9 +15,9 @@ def load_puzzles():
     df = load_dataset("eric27n/NYT-Connections")["train"].to_pandas()
     puzzles = []
 
-    # The dataset has one row per word. Gather the rows for each board.
+    # Each dataset row is one word; Game ID gathers the 16-word board.
     for gid, g in df.groupby("Game ID"):
-        # Give words stable positions 0-15 in their original board order.
+        # Both candidates and answers refer to these positions, from 0 to 15.
         g = g.sort_values(["Starting Row", "Starting Column"]).reset_index(drop=True)
 
         # Require a full board and four answer categories.
@@ -41,7 +42,7 @@ def load_puzzles():
             groups.append(frozenset(row.index.tolist()))
             levels.append(int(row["Group Level"].iloc[0]))
 
-        # Check the assembled groups before storing the puzzle.
+        # Each stored answer must contain exactly four positions.
         if any(len(group) != 4 for group in groups):
             continue
 
@@ -53,8 +54,10 @@ def load_puzzles():
             "groups": groups,
             "levels": levels,
         })
+    # Chronological order is needed for the later 70/15/15 split.
     puzzles.sort(key=lambda p: p["date"])
     return puzzles
+
 
 # Split whole puzzles by date so candidates from one board stay together.
 def date_split(puzzles, train=0.70, val=0.15):

@@ -5,9 +5,10 @@ from torch import nn
 
 class GroupScorer(nn.Module):
     """Score a row of mean, spread, and pair-similarity features."""
+
     def __init__(self, input_dim):
         super().__init__()
-        # Keep these layer sizes fixed when loading existing checkpoints.
+        # Saved checkpoints depend on these layer sizes and their order.
         self.network = nn.Sequential(
             nn.Linear(input_dim, 128),
             nn.ReLU(),
@@ -18,5 +19,5 @@ class GroupScorer(nn.Module):
         )
 
     def forward(self, features):
-        # The loss handles sigmoid during training; search uses raw scores.
+        # Return a flat score array. BCEWithLogitsLoss handles sigmoid.
         return self.network(features).squeeze(-1)

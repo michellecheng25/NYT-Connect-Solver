@@ -1,18 +1,14 @@
-# NYT Connections
+# NYT Connections Solver
 
-## Project Statement and Project Goal
+Our CSCI 795 project compares different ways to solve NYT Connections puzzles.
 
-NYT Connections gives 16 words that must be split into four groups of four. Some words look like they fit more than one group.
+We look at three questions:
 
-Our main research question is: How do training, search methods, and game feedback affect the accuracy of an AI solving NYT Connections puzzles?
+- Does training a neural network work better than plain word similarity?
+- Does whole-board search work better than greedy search?
+- Does using feedback help the solver make better guesses?
 
-We test three hypotheses:
-
-1. A model trained on past puzzles scores candidate groups better than plain word similarity, especially for wordplay, spelling, and trivia groups. We compare several pretrained embeddings.
-2. Choosing all four groups together finds more correct groups than choosing one group at a time.
-3. Updating possible solutions after game feedback improves solving performance. We also compare guessing orders.
-
-## Set Up
+## Setup
 
 Run these commands from the project folder.
 
@@ -34,96 +30,194 @@ On Windows PowerShell:
 .venv\Scripts\Activate.ps1
 ```
 
-Install the required packages:
+Install the packages:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-The first run downloads the dataset and any required pretrained models. Internet access is needed, and downloads may take a few minutes.
+The dataset, GloVe, and Sentence-BERT download when first used.
 
-## Demo
-
-Run the terminal demo:
+For Numberbatch, download the English vectors separately:
 
 ```bash
-python main.py
+mkdir -p data
+curl -fL --retry 3 \
+  -o data/numberbatch-en-19.08.txt.gz \
+  https://conceptnet.s3.amazonaws.com/downloads/2019/numberbatch/numberbatch-en-19.08.txt.gz
 ```
 
-This prints predictions and answers for the first puzzle, followed by results across ten puzzles.
+Keep the file compressed. Loading it for the first time takes longer because
+the program creates a local cache.
 
-Run the Streamlit interface:
+Numberbatch vectors are from ConceptNet Numberbatch, under CC BY-SA 4.0:
+https://github.com/commonsense/conceptnet-numberbatch
+
+## Run the App
 
 ```bash
 python -m streamlit run src/frontend/app.py
 ```
 
-Open the Local URL printed in the terminal, usually http://localhost:8501.
+Open the Local URL shown in the terminal.
 
-Choose a puzzle and click **Run solver** to see its predictions and accuracy. Expand **Show correct answers** to compare the groups. Use **Evaluate first 10 puzzles** to see the preliminary results.
+The app has four tabs:
 
-The current demo uses GloVe similarity scoring and greedy search.
+- **Puzzle Solver:** pick a puzzle and compare embeddings, scoring methods,
+  and search algorithms.
+- **Custom Puzzle:** enter 16 unique words or phrases and view the predicted
+  groups. Accuracy is not shown because no answers are provided.
+- **Feedback Game:** watch the solver make one guess at a time. Click
+  Submit guess to get feedback from the simulator.
+- **Experiment Results:** view the saved test results.
 
-Press **Ctrl+C** in the terminal to stop the app.
+The puzzle dropdown includes all dataset puzzles. The test result tables
+only use the 95 held-out test puzzles.
+
+Press Ctrl+C in the terminal to stop the app.
+
+To run the original terminal demo:
+
+```bash
+python main.py
+```
+
+## How the Solver Works
+
+The program generates all 1,820 possible groups of four words.
+
+We compare GloVe, Sentence-BERT, and Numberbatch embeddings. Groups are
+scored using either average cosine similarity or a trained neural network.
+
+The feature-based NN uses the mean, spread, and six pairwise similarities
+of the four word vectors. The pretrained embeddings stay unchanged
+during training.
+
+Greedy search picks groups one at a time. Whole-board search chooses the
+four non-overlapping groups with the highest combined score.
+
+For gameplay, BoardPlayer guesses one group at a time. The feedback
+version removes possible boards that disagree with the simulator's response.
 
 ## Training
 
 ```bash
-python train.py
+python train.py --embedding glove
+python train.py --embedding sbert
+python train.py --embedding numberbatch --more-negatives
 ```
 
-The current training script trains a small group-scoring network using frozen Sentence-BERT embeddings. It checks greedy-search performance on validation puzzles and saves the best checkpoint to:
+Check the settings at the top of `train.py` before running.
+
+The selected GloVe and Sentence-BERT NNs used learning rate 0.001.
+The selected Numberbatch NN used 0.0003 with more negative examples.
+
+The best model is saved based on validation performance. Running training
+again can overwrite that experiment's checkpoint.
+
+Selected models:
 
 ```text
+models/glove_group_scorer.pt
 models/sbert_group_scorer.pt
+models/numberbatch_group_scorer_more_negatives.pt
 ```
 
-Running training again can overwrite this checkpoint. Back up any model you want to keep.
-
-## Running Experiments
-
-Run these commands from the project root.
-
-Compare plain Sentence-BERT similarity with the saved trained NN on validation puzzles:
+We also tested a set-based network:
 
 ```bash
-python -m experiments.compare_validation
+python train.py --embedding numberbatch --architecture set
 ```
 
-Compare greedy and whole-board search using plain GloVe scoring:
+It is kept as a separate experiment and is not used by the app.
+
+## Data
+
+The dataset comes from:
+https://huggingface.co/datasets/eric27n/NYT-Connections
+
+Puzzles are split by date:
+
+| Split      | Puzzles |
+| ---------- | ------: |
+| Training   |     439 |
+| Validation |      94 |
+| Testing    |      95 |
+
+We use validation puzzles to choose settings and keep those settings fixed
+for testing.
+
+## Experiments
+
+Compare plain similarity and NN scoring on validation puzzles:
 
 ```bash
-python -m experiments.evaluate_h2 --embedding glove --split val
+python -m experiments.compare_validation \
+  --embedding numberbatch \
+  --search whole \
+  --checkpoint models/numberbatch_group_scorer_more_negatives.pt
 ```
 
-Compare feedback strategies using plain GloVe scoring:
+The final scoring and search experiment:
 
 ```bash
-python -m experiments.evaluate_h3 --embedding glove --split val
+python -m experiments.evaluate_test
 ```
 
-Compare guessing orders using plain GloVe scoring:
+Its results are already saved. The script will not overwrite existing
+test result files.
+
+Analyze the saved results:
 
 ```bash
-python -m experiments.evaluate_h3_orders --embedding glove --split val
+python -m experiments.analyze_test
 ```
 
-These examples use validation puzzles. The test puzzles are reserved for final evaluation.
+Run feedback gameplay comparisons:
 
-The search and feedback experiments save CSV results in `results/`.
+```bash
+python -m experiments.evaluate_h3 \
+  --embedding numberbatch \
+  --scoring nn \
+  --split test \
+  --temperature 0.2
+```
 
-## Folder Layout
+Compare the three guessing orders:
 
-- `src/data.py`: loads puzzles and creates date-based splits
-- `src/embeddings.py`: loads GloVe, Numberbatch, and Sentence-BERT
-- `src/scoring/`: plain similarity scoring, group features, and NN structure
-- `src/training/`: training labels and candidate sampling
-- `src/solving/`: greedy search, whole-board search, and game simulation
-- `src/evaluation/`: counts exact group matches
-- `src/frontend/`: Streamlit interface
-- `experiments/`: scripts for comparing methods
-- `models/`: saved neural-network checkpoints
-- `results/`: experiment outputs
+```bash
+python -m experiments.evaluate_h3_orders \
+  --embedding numberbatch \
+  --scoring nn \
+  --split test \
+  --temperature 0.2
+```
 
-The main entry points are `main.py` for the terminal demo,
-`train.py` for training, and `play_live.py` for interactive play.
+Replace `--embedding` and `--scoring` to run other setups.
+
+Use the temperatures selected on validation:
+
+| Scoring                  | Temperature |
+| ------------------------ | ----------: |
+| GloVe similarity         |        0.05 |
+| GloVe NN                 |         0.2 |
+| Sentence-BERT similarity |        0.05 |
+| Sentence-BERT NN         |         0.2 |
+| Numberbatch similarity   |        0.02 |
+| Numberbatch NN           |         0.2 |
+
+## Files
+
+- `src/data.py`: loads and splits puzzles
+- `src/embeddings.py`: loads the embeddings
+- `src/scoring/`: similarity scoring, group features, and networks
+- `src/training/`: labels and training samples
+- `src/solving/`: search and gameplay code
+- `src/evaluation/`: checks predicted groups
+- `src/frontend/`: Streamlit app
+- `experiments/`: experiment scripts
+- `models/`: trained networks
+- `results/`: saved results and summaries
+
+Some summary tables are rounded. The per-puzzle CSV files contain the
+values used for exact calculations.

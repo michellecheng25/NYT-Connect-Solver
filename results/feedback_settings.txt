@@ -1,0 +1,123 @@
+Feedback Experiment — Temperature Comparison
+============================================
+
+All results use the same 94 validation puzzles.
+
+Groups = average correct groups found per puzzle, out of four.
+Wins = complete puzzles solved before reaching four mistakes.
+Static = keeps its initial board weights.
+Feedback = updates possible boards after each response.
+
+Selection rule:
+Choose the temperature with the highest average groups found,
+averaged equally across the static and feedback players.
+Use that temperature for both players.
+
+
+1. GloVe — Plain Similarity
+--------------------------
+
+Temp   Static groups   Feedback groups   Static wins   Feedback wins
+0.01   0.606           1.064             4/94          16/94
+0.02   0.638           1.043             4/94          15/94
+0.05   0.681           1.117             4/94          14/94
+0.10   0.702           1.074             6/94          15/94
+0.20   0.628           1.064             5/94          15/94
+
+Selected: 0.05
+Highest combined average groups found.
+Although 0.01 produced more feedback wins, wins are not our
+temperature-selection metric.
+
+
+2. GloVe — Trained NN
+--------------------
+
+Temp   Static groups   Feedback groups   Static wins   Feedback wins
+0.01   0.564           0.936             4/94          12/94
+0.02   0.564           0.957             4/94          12/94
+0.05   0.574           0.947             4/94          12/94
+0.10   0.596           1.000             4/94          12/94
+0.20   0.606           1.106             4/94          12/94
+
+Selected: 0.20
+Highest combined average groups found.
+Complete-puzzle win counts were unchanged across temperatures.
+
+
+3. Sentence-BERT — Plain Similarity
+----------------------------------
+
+Temp   Static groups   Feedback groups   Static wins   Feedback wins
+0.01   0.489           0.777             3/94          7/94
+0.02   0.543           0.851             3/94          8/94
+0.05   0.585           0.904             3/94          8/94
+0.10   0.606           0.862             3/94          8/94
+0.20   0.596           0.798             3/94          7/94
+
+Selected: 0.05
+Highest combined average groups found.
+
+
+4. Sentence-BERT — Trained NN
+----------------------------
+
+Temp   Static groups   Feedback groups   Static wins   Feedback wins
+0.01   0.479           0.819             3/94          7/94
+0.02   0.489           0.840             3/94          8/94
+0.05   0.489           0.851             3/94          8/94
+0.10   0.500           0.926             3/94          9/94
+0.20   0.521           0.936             3/94          8/94
+
+Selected: 0.20
+Highest combined average groups found.
+Although 0.10 produced more feedback wins, we retained the same
+selection rule used for every other setup.
+
+
+5. Numberbatch — Plain Similarity
+--------------------------------
+
+Temp   Static groups   Feedback groups   Static wins   Feedback wins
+0.01   1.606           2.245             22/94         39/94
+0.02   1.660           2.447             23/94         42/94
+0.05   1.734           2.319             24/94         38/94
+0.10   1.723           2.266             23/94         35/94
+0.20   1.649           2.149             21/94         33/94
+
+Selected: 0.02
+Highest combined average groups found.
+Also produced the most complete-puzzle wins for the feedback player.
+
+
+6. Numberbatch — Trained NN
+--------------------------
+
+Temp   Static groups   Feedback groups   Static wins   Feedback wins
+0.01   1.745           2.468             26/94         46/94
+0.02   1.723           2.489             25/94         46/94
+0.05   1.745           2.489             25/94         47/94
+0.10   1.809           2.489             26/94         47/94
+0.20   1.894           2.617             28/94         50/94
+
+Selected: 0.20
+Highest combined average groups found.
+Also produced the most complete-puzzle wins for both players.
+
+
+Final Temperature Choices
+-------------------------
+
+GloVe similarity:          0.05
+GloVe NN:                  0.20
+Sentence-BERT similarity:  0.05
+Sentence-BERT NN:          0.20
+Numberbatch similarity:    0.02
+Numberbatch NN:            0.20
+
+These choices are fixed before final feedback testing.
+Use them on the 95 test puzzles without further temperature tuning.
+The saved NN weights remain unchanged.
+
+Group averages are rounded as printed by the sweeps.
+Win counts were recovered from the printed win rates using 94 puzzles.

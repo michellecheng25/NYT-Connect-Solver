@@ -6,7 +6,7 @@ from src.scoring.scorer import COMBINATIONS
 
 
 def group_labels(puzzle):
-    """Return 1 for correct groups and 0 for incorrect groups."""
+    """Label all 1,820 candidates: 1 for an exact answer, otherwise 0."""
     true_groups = {frozenset(group) for group in puzzle["groups"]}
 
     return np.array(
@@ -21,7 +21,7 @@ def group_labels(puzzle):
 def sample_training_candidates(puzzle, rng, n_hard=2, n_other=2):
     """Select all correct groups and a sample of incorrect groups."""
     labels = group_labels(puzzle)
-    # Keep all four true groups and sample only from the wrong ones.
+    # Include all four answers every epoch; vary the incorrect examples.
     positives = np.flatnonzero(labels == 1)
 
     hard_negatives = []
@@ -35,7 +35,7 @@ def sample_training_candidates(puzzle, rng, n_hard=2, n_other=2):
 
         candidate = frozenset(candidate)
 
-        # Three words from a true group plus one distractor.
+        # A hard negative is one away: three true members and one distractor.
         if any(len(candidate & group) == 3 for group in true_groups):
             hard_negatives.append(index)
         else:
@@ -47,6 +47,6 @@ def sample_training_candidates(puzzle, rng, n_hard=2, n_other=2):
         rng.choice(other_negatives, size=n_other, replace=False),
     ])
 
-    # Called again each epoch. Negatives may repeat across epochs.
+    # Sampling is without replacement in a batch, but may repeat next epoch.
     rng.shuffle(selected)
     return selected

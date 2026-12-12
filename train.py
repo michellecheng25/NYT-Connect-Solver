@@ -1,4 +1,4 @@
-"""Train either NN and keep the best model on validation puzzles."""
+"""Train a group scorer and save the best validation checkpoint."""
 
 import argparse
 import random
@@ -20,8 +20,7 @@ from src.training.training_data import (
     sample_training_candidates,
 )
 
-
-# Keep these fixed when comparing the sampling methods.
+# Settings for a new run. Existing checkpoints keep their saved settings.
 SEED = 42
 LEARNING_RATE = 0.0003
 MAX_EPOCHS = 30
@@ -29,7 +28,7 @@ PATIENCE = 5
 
 
 def prepare_vectors(puzzles, embedding):
-    """Keep word vectors in memory instead of encoding every epoch."""
+    """Encode boards once so each epoch can reuse their word vectors."""
     prepared = []
 
     for index, puzzle in enumerate(puzzles, start=1):
@@ -58,16 +57,18 @@ def train_one_epoch(
     n_hard=2,
     n_other=2,
 ):
-    """Train on one sampled batch from each puzzle."""
+    """Visit every training puzzle once, updating the NN after each batch."""
+    # Enable dropout while learning. Sentence-BERT itself stays frozen.
     model.train()
     total_loss = 0.0
     total_examples = 0
 
+    # Shuffle puzzle order and sample fresh negatives on each epoch.
     for index in rng.permutation(len(train_data)):
         item = train_data[index]
         puzzle = item["puzzle"]
 
-        # Use the same candidate positions for inputs and answer labels.
+        # These indices select matching inputs and 0/1 labels.
         selected = sample_training_candidates(
             puzzle,
             rng,
@@ -81,7 +82,7 @@ def train_one_epoch(
         inputs = torch.from_numpy(features)
         targets = torch.from_numpy(labels)
 
-        # Clear the previous batch, then update the scoring network.
+        # Reset gradients, measure the error, and update the weights.
         optimizer.zero_grad()
         scores = model(inputs)
         loss = loss_fn(scores, targets)
@@ -100,7 +101,7 @@ def evaluate_validation(
     prepare_inputs=features_from_vectors,
 ):
     """Evaluate all candidates using greedy search, without training."""
-    # Disable dropout. Validation never updates weights.
+    # Disable dropout and gradient tracking for validation.
     model.eval()
     total_correct = 0
     fully_solved = 0
@@ -150,6 +151,7 @@ def main():
     if args.more_negatives and args.architecture != "features":
         parser.error("--more-negatives currently requires --architecture features")
 
+    # Reuse the seeds when comparing training setups.
     random.seed(SEED)
     np.random.seed(SEED)
     torch.manual_seed(SEED)
@@ -164,13 +166,15 @@ def main():
         "numberbatch": "numberbatch-en-19.08",
     }
 
-    # Each architecture needs its own inputs and checkpoint filename.
+    # Keep the feature-based and set-based experiments separate.
     if args.architecture == "set":
+        # The set model reads four separate vectors per candidate.
         input_dim = embedding.dim
         model = SetGroupScorer(embedding_dim=input_dim)
         prepare_inputs = candidate_vectors
         filename = f"{args.embedding}_set_scorer"
     else:
+        # Mean + spread + six word-pair similarities.
         input_dim = 2 * embedding.dim + 6
         model = GroupScorer(input_dim=input_dim)
         prepare_inputs = features_from_vectors
@@ -178,7 +182,7 @@ def main():
 
     model = model.to("cpu")
 
-    # Always include four correct groups; choose how many wrong groups to add.
+    # Default: 4 correct + 4 wrong. Larger sample: 4 correct + 16 wrong.
     n_hard = 8 if args.more_negatives else 2
     n_other = 8 if args.more_negatives else 2
 
@@ -188,7 +192,7 @@ def main():
     model_path = Path("models") / f"{filename}.pt"
     model_path.parent.mkdir(exist_ok=True)
 
-    # Give four positives the same total weight as the sampled negatives.
+    # Weight each positive so the two classes have equal total loss weight.
     positive_weight = (n_hard + n_other) / 4
     loss_fn = torch.nn.BCEWithLogitsLoss(
         pos_weight=torch.tensor(positive_weight, dtype=torch.float32)
@@ -206,7 +210,7 @@ def main():
     print(f"Positive loss weight: {positive_weight}")
     print(f"Checkpoint: {model_path}")
 
-    # Only prepare train and validation data. Keep the test split reserved.
+    # Test puzzles never take part in training or checkpoint selection.
     print("\nPreparing training vectors...")
     train_data = prepare_vectors(train_puzzles, embedding)
 
@@ -242,12 +246,12 @@ def main():
             f"Fully solved: {validation['solve_rate']:.1%}"
         )
 
-        # Select by greedy validation groups; ties keep the earlier epoch.
+        # Save only a better validation average; a tie keeps the earlier model.
         if average > best_average:
             best_average = average
             epochs_without_improvement = 0
 
-            # Save settings with the weights so we can identify each experiment.
+            # Store the experiment settings alongside the learned weights.
             torch.save(
                 {
                     "model_state_dict": model.state_dict(),

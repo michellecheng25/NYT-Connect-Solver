@@ -16,10 +16,11 @@ def candidate_vectors(vectors, candidate_indices=None):
     lengths = np.linalg.norm(vectors, axis=1, keepdims=True)
     vectors = vectors / np.maximum(lengths, 1e-9)
 
+    # Use the same candidate positions as the labels and feature-based model.
     candidates = np.asarray(COMBINATIONS)
 
     if candidate_indices is not None:
         candidates = candidates[candidate_indices]
 
-    # Shape: (candidates, 4, embedding dimension). No pooling here.
+    # Keep all four vectors: the set model learns before averaging them.
     return vectors[candidates]

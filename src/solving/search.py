@@ -3,7 +3,7 @@ from src.scoring.scorer import COMBINATIONS
 
 def greedy_search(scores):
     """Pick the highest-scoring available group until all words are used."""
-    # Preserve candidate order when scores tie, as in the original experiments.
+    # Sort by score; tied candidates keep their original order.
     ranked = sorted(
         range(len(COMBINATIONS)),
         key=lambda i: scores[i],
@@ -16,7 +16,7 @@ def greedy_search(scores):
     for i in ranked:
         group = frozenset(COMBINATIONS[i])
 
-        # Skip groups containing any already-selected words.
+        # Once picked, a word cannot appear in another group.
         if group & used_words:
             continue
 

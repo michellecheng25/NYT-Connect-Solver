@@ -2,7 +2,7 @@
 Hypothesis 3: does a player that updates its probabilities after each feedback
 (correct / one away / wrong) do better than one that ignores the feedback?
 
-    python evaluate_h3.py --sweep                      # pick the temperature on train puzzles
+    python evaluate_h3.py --sweep                      # pick the temperature on validation puzzles
     python evaluate_h3.py                              # plain Numberbatch, all puzzles
     python evaluate_h3.py --embedding glove --split test
 
@@ -14,9 +14,12 @@ import argparse
 import csv
 import os
 import numpy as np
+import torch
 from src.data import load_puzzles, date_split
 from src.embeddings import get_embedding
 from src.scoring.scorer import plain_similarity
+from src.scoring.features import features_from_vectors
+from src.scoring.model import GroupScorer
 from src.solving.solvers import play_boards, play, board_totals
 from experiments.evaluate_h2 import bootstrap_ci, paired_test, fmt
 
@@ -24,6 +27,24 @@ COLORS = ["yellow", "green", "blue", "purple"]
 METRICS = ["groups_found", "won", "mistakes"]
 PLAYERS = [("greedy", "greedy (ref)"), ("static", "no feedback"), ("feedback", "feedback")]
 TEMPERATURES = [0.01, 0.02, 0.05, 0.1, 0.2]
+
+# Selected checkpoints from the earlier NN experiments.
+CHECKPOINTS = {
+    "glove": "models/glove_group_scorer.pt",
+    "sbert": "models/sbert_group_scorer.pt",
+    "numberbatch": "models/numberbatch_group_scorer_more_negatives.pt",
+}
+
+
+def score_puzzle(words, wv, model=None):
+    """Use similarity or a saved NN to score the candidate groups."""
+    if model is None:
+        return plain_similarity(words, wv)
+
+    features = features_from_vectors(wv.vectors(words))
+    # Only predict scores; the saved weights do not change.
+    with torch.no_grad():
+        return model(torch.from_numpy(features)).cpu().numpy()
 
 
 def run(scores, truth, player, temperature, totals=None):
@@ -36,16 +57,16 @@ def run(scores, truth, player, temperature, totals=None):
     return r
 
 
-def sweep(puzzles, wv):
-    """groups found on the train puzzles for each temperature"""
+def sweep(puzzles, wv, model=None):
+    """groups found on the validation puzzles for each temperature"""
     rs = {(t, pl): [] for t in TEMPERATURES for pl in ["static", "feedback"]}
     for p in puzzles:
-        scores = plain_similarity(p["words"], wv)
+        scores = score_puzzle(p["words"], wv, model)
         # the slow part; it doesn't depend on the temperature
         totals = board_totals(scores)
         for t, pl in rs:
             rs[(t, pl)].append(run(scores, p["groups"], pl, t, totals))
-    print(f"temperature sweep on {len(puzzles)} train puzzles (mean groups found / won)")
+    print(f"temperature sweep on {len(puzzles)} validation puzzles (mean groups found / won)")
     for t in TEMPERATURES:
         print(f"  T={t:<5}" + "".join(
             f"  {pl} {np.mean([r['groups_found'] for r in rs[t, pl]]):.3f} / {np.mean([r['won'] for r in rs[t, pl]]):.3f}"
@@ -58,12 +79,28 @@ def main():
     parser.add_argument("--split", default="all", choices=["train", "val", "test", "all"])
     parser.add_argument("--temperature", type=float, default=0.05)
     parser.add_argument("--sweep", action="store_true")
+    parser.add_argument("--scoring", default="similarity", choices=["similarity", "nn"])
     args = parser.parse_args()
 
     splits = dict(zip(["train", "val", "test"], date_split(load_puzzles())))
     wv = get_embedding(args.embedding)
+
+    # Load the trained scorer only when NN scoring is selected.
+    model = None
+    if args.scoring == "nn":
+        checkpoint = torch.load(
+            CHECKPOINTS[args.embedding], map_location="cpu", weights_only=True
+        )
+        if checkpoint["embedding"] != args.embedding:
+            raise ValueError("Checkpoint embedding does not match.")
+        if checkpoint.get("architecture", "features") != "features":
+            raise ValueError("Expected a feature-based NN checkpoint.")
+        model = GroupScorer(checkpoint["input_dim"])
+        model.load_state_dict(checkpoint["model_state_dict"])
+        model.eval()
+
     if args.sweep:
-        sweep(splits["train"], wv)
+        sweep(splits["val"], wv, model)
         return
 
     names = list(splits) if args.split == "all" else [args.split]
@@ -72,7 +109,7 @@ def main():
 
     results = {s: [] for s, _ in PLAYERS}
     for p in puzzles:
-        scores = plain_similarity(p["words"], wv)
+        scores = score_puzzle(p["words"], wv, model)
         # shared by the static and feedback players
         totals = board_totals(scores)
         for s, _ in PLAYERS:
@@ -80,7 +117,7 @@ def main():
 
     n = len(puzzles)
     arr = {s: {m: np.array([r[m] for r in rs], dtype=float) for m in METRICS} for s, rs in results.items()}
-    print(f"{args.embedding}, plain similarity, T={args.temperature}, {n} puzzles ({args.split}: "
+    print(f"{args.embedding}, {args.scoring}, T={args.temperature}, {n} puzzles ({args.split}: "
           f"{puzzles[0]['date']} to {puzzles[-1]['date']})\n")
 
     print("=== 1. mean [95% bootstrap CI] ===")
@@ -128,7 +165,8 @@ def main():
 
     #per-puzzle results, for plots and error analysis
     os.makedirs("results", exist_ok=True)
-    path = f"results/h3_{args.embedding}_{args.split}.csv"
+    # Separate files for each scoring method and temperature.
+    path = f"results/h3_{args.embedding}_{args.scoring}_{args.split}_T{args.temperature:g}.csv"
     with open(path, "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["date", "split"] + [f"{s}_{m}" for s, _ in PLAYERS for m in METRICS])

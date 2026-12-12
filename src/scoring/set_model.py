@@ -5,10 +5,11 @@ from torch import nn
 
 class SetGroupScorer(nn.Module):
     """Transform each word, average the outputs, then score the group."""
+
     def __init__(self, embedding_dim):
         super().__init__()
 
-        # The same layers process each of the four words.
+        # All four words pass through the same learned transformation.
         self.word_network = nn.Sequential(
             nn.Linear(embedding_dim, 128),
             nn.ReLU(),
@@ -16,7 +17,7 @@ class SetGroupScorer(nn.Module):
             nn.ReLU(),
         )
 
-        # Score the combined representation of the group.
+        # After pooling, turn the group representation into one score.
         self.group_network = nn.Sequential(
             nn.Linear(64, 32),
             nn.ReLU(),
@@ -28,7 +29,7 @@ class SetGroupScorer(nn.Module):
         # Linear layers act on the last dimension of every word vector.
         word_features = self.word_network(groups)
 
-        # Average across words, so their order doesn't matter.
+        # Pool over the word dimension, making the score independent of order.
         group_features = word_features.mean(dim=1)
 
         # Remove the last dimension to return one raw score per candidate.

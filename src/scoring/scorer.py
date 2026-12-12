@@ -3,7 +3,7 @@
 import itertools
 import numpy as np
 
-# Shared candidate order for features, labels, and search (1,820 groups).
+# Word positions, not text: features, labels, and scores share this order.
 COMBINATIONS = list(itertools.combinations(range(16), 4))
 
 # Six pairs within each four-word group.
@@ -22,7 +22,7 @@ def plain_similarity(words, wv):
     # Divide by length so dot products measure cosine similarity.
     vectors = vectors / (np.linalg.norm(vectors, axis=1, keepdims=True) + 1e-9)
 
-    # Compare each board word with every other word.
+    # Entry [i, j] is the similarity between board words i and j.
     similarities = vectors @ vectors.T
 
     # Average the six pair scores within each candidate.
