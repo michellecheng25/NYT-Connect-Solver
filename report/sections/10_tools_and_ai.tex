@@ -1,17 +1,19 @@
 \section{External Code, Tools, and Generative AI}
 \label{sec:tools}
 
-% everyone checks this section; match the course's AI-use policy
-
 \subsection{Data}
-% where the 628 puzzles came from (see README / data loader)
-\todo{write}
+All 628 puzzles come from the public NYT Connections dataset on Hugging Face
+(\url{https://huggingface.co/datasets/eric27n/NYT-Connections}).
 
 \subsection{Libraries and pretrained models}
-% numpy, scipy, gensim, PyTorch, ...; GloVe and Numberbatch embeddings
-\todo{write}
+We used three pretrained embeddings: GloVe
+(\texttt{glove-wiki-gigaword-100}, loaded through \texttt{gensim})~\citep{pennington2014glove},
+ConceptNet Numberbatch 19.08~\citep{speer2017conceptnet}, and Sentence-BERT
+(\texttt{all-MiniLM-L6-v2}, through \texttt{sentence-transformers})~\citep{reimers2019sentence,wang2020minilm}.
+The neural network was built and trained with PyTorch. We used NumPy and pandas for data
+handling, SciPy for the Wilcoxon signed-rank test, and Streamlit for the demo. All other code,
+including the solvers, the feedback player, and the evaluation, was written for this project.
+
 
 \subsection{Generative AI}
-% say plainly which tools were used and for what (code, analysis, write-ups, slides),
-% and what the team did itself (design, decisions, checking results)
-\todo{write}
+We used Claude during the project. It helped write and debug parts of the code, including the solvers and the scripts that collect results into tables. It also computed the bootstrap confidence intervals and the Wilcoxon signed-rank p-values. It was used to help outline and draft this paper as well as format the results as LaTeX tables. The project idea, hypotheses, and experimental design were our own, as were the choices about what to test and report. We checked the AI's work by re-running the experiments and comparing every reported number against our own results.
