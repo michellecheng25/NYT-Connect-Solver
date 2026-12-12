@@ -57,7 +57,7 @@ To make sure each board is counted only once, the search always builds the next 
 \paragraph{Player with feedback.}
 The real game is played by guessing one group at a time, and after each guess the game says correct, one away, or wrong. The player uses this feedback to update which boards are still possible.
 
-Each possible board is assigned a probability. We assume that real groups receive higher scores, so boards composed of real groups should have higher total scores. Board probabilities are obtained by applying a softmax with temperature to the board totals. The temperature was tuned on the training puzzles only, over $\{0.01, 0.02, 0.05, 0.1, 0.2\}$, and we use $T = 0.05$ throughout.
+Each possible board is assigned a probability. We assume that real groups receive higher scores, so boards composed of real groups should have higher total scores. Board probabilities are obtained by applying a softmax with temperature to the board totals. The temperature was chosen on the 94 validation puzzles, over $\{0.01, 0.02, 0.05, 0.1, 0.2\}$, by the highest average number of groups found (averaged over the players with and without feedback). For plain Numberbatch scores this gives $T = 0.02$, which we fix before running on the test puzzles.
 
 The player guesses one group at a time. To estimate how likely a group is to be one of the four real groups, it adds up the probabilities of every board that contains that group. The player guesses the group with the highest total that it has not already tried and that does not use words from groups it has already solved. This favors groups that show up in many likely boards, not just in the single best one.
 

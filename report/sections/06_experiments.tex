@@ -5,8 +5,8 @@
 \label{sec:setup}
 
 \paragraph{Data.}
-We use a public dataset of 628 Conenctions puzzles from Hugging Face
-(\url{https://huggingface.co/datasets/eric27n/NYT-Connections}. This dataset lists
+We use a public dataset of 628 Connections puzzles from Hugging Face
+(\url{https://huggingface.co/datasets/eric27n/NYT-Connections}). This dataset lists
 each puzzle's 16 words, its groups, and difficulty level.  The puzzles are split by date into 439 training puzzles (the oldest 70\%), 94 validation puzzles (the
 next 15\%), and 95 test puzzles (the newest 15\%). 
 
@@ -53,11 +53,10 @@ random steps use fixed seeds, so every result can be reproduced exactly.
 \label{sec:h2}
 
 We compare the greedy solver with the whole-board solver (Section~\ref{sec:approach}), both
-using plain Numberbatch scores. Each solver produces a single answer with no feedback. Because
-neither solver is trained or tuned, no puzzle influenced either method, so we evaluate on all
-628 puzzles. Results on the 95 test puzzles alone are reported as a check.
+using plain Numberbatch scores. We use plain similarity rather than the trained scorer from H1
+because the trained scorer was not significantly better. Each solver produces a single answer with no feedback. Because neither solver is trained or tuned, no puzzle influenced either method, so we evaluate on all 628 puzzles.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
@@ -77,7 +76,7 @@ confidence intervals.}
 \label{tab:h2}
 \end{table}
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
@@ -100,10 +99,32 @@ The whole-board solver does better than the greedy solver on all three metrics
 instead of 7.3\%, and places 0.34 more words in the right group, and all three differences are
 significant. The gain appears for every difficulty color (Table~\ref{tab:h2-color}).
 
-On the 95 test puzzles alone, the whole-board solver again finds more groups ($+0.30$,
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & Groups found (of 4) & Puzzles solved & Words placed correctly (of 16) \\
+\midrule
+Greedy      & 0.89 [0.68, 1.13] & 6.3\% [2.1, 11.6]  & 11.12 [10.66, 11.58] \\
+Whole-board & \textbf{1.19} [0.95, 1.44] & \textbf{11.6\%} [5.3, 17.9] & \textbf{11.73} [11.25, 12.21] \\
+\midrule
+Difference  & $+0.29$ [$+0.16$, $+0.44$] & $+5.3$ points [$+1.1$, $+10.5$] & $+0.61$ [$+0.33$, $+0.91$] \\
+Wilcoxon $p$ & $< 0.001$ & 0.06 & $< 0.001$ \\
+\bottomrule
+\end{tabular}
+\caption{H2 on the 95 test puzzles with plain Numberbatch scores. Means with 95\% bootstrap
+confidence intervals.}
+\label{tab:h2-test}
+\end{table}
+
+On the 95 test puzzles alone (Table~\ref{tab:h2-test}), the whole-board solver again finds more groups ($+0.29$,
 $p < 0.001$) and places more words correctly ($+0.61$, $p < 0.001$). It also solves more
 puzzles (11.6\% vs.\ 6.3\%), but with only 95 puzzles this difference is not significant
-($p = 0.06$). As a robustness check, we repeated the comparison with plain GloVe scores on all
+($p = 0.06$).
+
+As a robustness check, we repeated the comparison with plain GloVe scores on all
 628 puzzles: the whole-board solver again finds more groups ($+0.15$, $p < 0.001$).
 
 \subsection{H3: feedback vs.\ no feedback}
@@ -111,11 +132,11 @@ puzzles (11.6\% vs.\ 6.3\%), but with only 95 puzzles this difference is not sig
 
 We compare the feedback player with the player that does not use feedback
 (Section~\ref{sec:approach}). Both start from the same plain Numberbatch scores and the same
-temperature, $T = 0.05$, and play the full game with four mistakes allowed. Because the
-temperature was tuned on the training puzzles, we report results on the 95 test puzzles. Results
-on all 628 puzzles are reported only as a consistency check.
+temperature, $T = 0.02$, chosen on the validation puzzles, and play the full game with four
+mistakes allowed. We report results on the 95 test puzzles. Results on all 628 puzzles are
+reported only as a consistency check.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
@@ -123,16 +144,16 @@ on all 628 puzzles are reported only as a consistency check.
 \toprule
  & No feedback & Feedback & Difference & Wilcoxon $p$ \\
 \midrule
-Groups found (of 4) & 1.54 [1.25, 1.83] & \textbf{1.85} [1.55, 2.17] & $+0.32$ [$+0.15$, $+0.50$] & 0.001 \\
-Games won           & 20.0\% [12.6, 28.4] & \textbf{30.5\%} [21.1, 40.0] & $+10.5$ points [$+5.3$, $+16.8$] & 0.002 \\
-Mistakes used (of 4) & 3.41 [3.15, 3.66] & \textbf{3.18} [2.88, 3.45] & $-0.23$ [$-0.40$, $-0.07$] & 0.011 \\
+Groups found (of 4) & 1.41 [1.15, 1.69] & \textbf{1.97} [1.65, 2.29] & $+0.56$ [$+0.37$, $+0.76$] & $<$0.001 \\
+Games won           & 16.8\% [9.5, 25.3] & \textbf{33.7\%} [24.2, 43.2] & $+16.8$ points [$+9.5$, $+24.2$] & $<$0.001 \\
+Mistakes used (of 4) & 3.42 [3.14, 3.67] & \textbf{3.14} [2.85, 3.41] & $-0.28$ [$-0.42$, $-0.16$] & $<$0.001 \\
 \bottomrule
 \end{tabular}
 \caption{H3 on the 95 test puzzles. Means with 95\% bootstrap confidence intervals.}
 \label{tab:h3}
 \end{table}
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
@@ -140,10 +161,10 @@ Mistakes used (of 4) & 3.41 [3.15, 3.66] & \textbf{3.18} [2.88, 3.45] & $-0.23$ 
 \toprule
 Color & No feedback & Feedback & Gain (points) \\
 \midrule
-Yellow (easiest) & 61.1\% & 63.2\% & $+2.1$ \\
-Green            & 44.2\% & 52.6\% & $+8.4$ \\
-Blue             & 27.4\% & 38.9\% & $+11.6$ \\
-Purple (hardest) & 21.1\% & 30.5\% & $+9.5$ \\
+Yellow (easiest) & 52.6\% & 65.3\% & $+12.7$ \\
+Green            & 45.3\% & 54.7\% & $+9.4$ \\
+Blue             & 24.2\% & 42.1\% & $+17.9$ \\
+Purple (hardest) & 18.9\% & 34.7\% & $+15.8$ \\
 \bottomrule
 \end{tabular}
 \caption{H3: share of real groups found during the game, by difficulty color (95 test puzzles).}
@@ -151,14 +172,13 @@ Purple (hardest) & 21.1\% & 30.5\% & $+9.5$ \\
 \end{table}
 
 Using feedback improves every game metric (Table~\ref{tab:h3}). On the test puzzles, the
-feedback player finds 0.32 more groups per game, wins 30.5\% of games instead of 20.0\%, and
-uses fewer mistakes, and all three differences are significant. The gain is small on yellow
-groups and largest on blue and purple groups (Table~\ref{tab:h3-color}).
+feedback player finds 0.56 more groups per game, wins 33.7\% of games instead of 16.8\%, and
+uses fewer mistakes, and all three differences are significant. The gain appears for every
+difficulty color and is largest on blue and purple groups (Table~\ref{tab:h3-color}).
 
-The results on all 628 puzzles agree: the feedback player finds 0.44 more groups ($p < 0.001$)
-and wins 39.2\% of games instead of 25.8\% ($p < 0.001$). These numbers are somewhat higher
-than on the test puzzles, as expected, since they include the training puzzles on which the
-temperature was chosen. As a robustness check with plain GloVe scores on all 628 puzzles,
+The results on all 628 puzzles agree: the feedback player finds 0.61 more groups ($p < 0.001$)
+and wins 40.0\% of games instead of 22.0\% ($p < 0.001$). As a robustness check with plain GloVe scores on all 628 puzzles (at $T = 0.05$, the temperature
+chosen on validation for GloVe),
 feedback again finds more groups ($+0.38$, $p < 0.001$) and wins more games (16.7\% vs.\
 7.6\%, $p < 0.001$).
 
@@ -166,7 +186,7 @@ feedback again finds more groups ($+0.38$, $p < 0.001$) and wins more games (16.
 Using the feedback player, we compare the three rules for choosing the next guess on the 95
 test puzzles (Table~\ref{tab:orders}).
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
@@ -174,9 +194,9 @@ test puzzles (Table~\ref{tab:orders}).
 \toprule
 Rule & Groups found & Won & Mistakes & Groups found vs.\ most confident \\
 \midrule
-Most confident          & 1.85 & 30.5\% & 3.18 & --- \\
-Top board, best group   & 1.96 & 30.5\% & 3.21 & $+0.11$ [$-0.02$, $+0.24$], $p = 0.14$ \\
-Top board, random group & 1.56 & 28.4\% & 3.22 & $-0.29$ [$-0.50$, $-0.11$], $p = 0.002$ \\
+Most confident          & 1.97 & 33.7\% & 3.14 & --- \\
+Top board, best group   & 1.96 & 30.5\% & 3.21 & $-0.01$ [$-0.14$, $+0.11$], $p = 0.86$ \\
+Top board, random group & 1.56 & 28.4\% & 3.22 & $-0.41$ [$-0.61$, $-0.23$], $p < 0.001$ \\
 \bottomrule
 \end{tabular}
 \caption{H3 guessing orders on the 95 test puzzles. The last column gives the difference in
@@ -185,25 +205,9 @@ groups found with a 95\% bootstrap confidence interval and Wilcoxon $p$.}
 \end{table}
 
 Guessing the most confident group first finds significantly more groups than guessing a random
-group from the top board ($+0.29$, $p = 0.002$). However, the differences in games won and
-mistakes used are not significant ($p = 0.69$ and $p = 0.50$), so we find no evidence that it
-wastes fewer mistakes. Guessing the highest-scoring group of the top board performs about the
-same as the most confident rule: it finds slightly more groups, but the difference is not
-significant ($p = 0.14$), and both rules win the same share of games.
+group from the top board ($+0.41$, $p < 0.001$). It also uses slightly fewer mistakes than both
+other rules (0.07 to 0.08 fewer, $p = 0.039$ for each), but the differences in games won are not
+significant ($p = 0.25$ against the top board's best group, $p = 0.13$ against a random group).
+Guessing the highest-scoring group of the top board performs about the same as the most
+confident rule in groups found ($-0.01$, $p = 0.86$).
 
-\subsection{Results by difficulty color and group type}
-% Owner: Chris
-\todo{write}
-
-% how to add a figure: save it as PDF into report/figures/, then
-% \begin{figure}[h]
-%   \centering
-%   \includegraphics[width=0.8\textwidth]{h3_feedback.pdf}
-%   \caption{...}
-%   \label{fig:h3}
-% \end{figure}
-
-\subsection{Computation time}
-% per puzzle on an Apple M3: scoring 8.8 ms, greedy 0.2 ms, whole-board 29 ms,
-% no-feedback game 74 ms, feedback game 122 ms
-\todo{write}
