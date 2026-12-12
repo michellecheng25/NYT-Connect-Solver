@@ -6,7 +6,36 @@
 
 \subsection{Word embeddings}
 
-\todo{write}
+Every solver starts by turning each of the puzzle's 16 words into a vector. We
+compare three pretrained embeddings: GloVe (100 dimensions, trained on Wikipedia
+and Gigaword), ConceptNet Numberbatch (English, version 19.08, 300 dimensions),
+and Sentence-BERT (\emph{all-MiniLM-L6-v2}, 384 dimensions). None of them is
+fine-tuned on Connections; the trained scorer in Section~\ref{sec:approach}
+learns on top of these fixed vectors.
+
+\paragraph{Looking up words.}
+Words are lowercased and hyphens are treated as spaces. Connections answers are
+sometimes phrases, such as \emph{ice cream} or \emph{hedge maze}, so each
+embedding handles them differently:
+\begin{itemize}
+  \item \textbf{GloVe} has only single words, so a phrase is represented by the
+  average of its words' vectors.
+  \item \textbf{Numberbatch} stores many phrases as single terms, so we first look
+  up the phrase joined with an underscore (\emph{ice\_cream}) or with no space
+  (\emph{icecream}), and average the word vectors only if neither exists.
+  \item \textbf{Sentence-BERT} reads any text, so it encodes the full phrase
+  directly and never has missing words.
+\end{itemize}
+
+\paragraph{Plain similarity.}
+All vectors are scaled to length one, so the dot product of two vectors is their
+cosine similarity. The plain score of a candidate group is the average
+cosine similarity of its six word pairs.
+We compute this score for all $\binom{16}{4} = 1{,}820$ candidate groups of a
+puzzle. Plain similarity is our baseline scorer in H1 and the starting point of
+the trained scorer. The solvers in H2 and H3 use plain similarity on
+Numberbatch, the strongest embedding in H1.
+
 
 \subsection{Scoring a group (H1)}
 

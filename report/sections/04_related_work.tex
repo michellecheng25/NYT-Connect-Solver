@@ -66,4 +66,27 @@ example puzzle.
 \subsection{Knowledge gap}
 % the angle: most solvers pick one group at a time and ignore the game's feedback;
 % we test choosing the whole board at once (H2) and updating on feedback (H3)
-\todo{write}
+Prior work on Connections asks whether large language models can solve the
+puzzle \citep{samadarshi2024connecting, loredolopez2025nyt}. Less is known about
+which parts of a simpler, embedding-based solver matter, and we study three of
+them.
+
+First, embedding baselines score a group with a fixed similarity formula, such
+as the hand-weighted score of \citet{loredolopez2025nyt}. Similarity captures
+groups whose words are close in meaning, but not groups built on wordplay,
+spelling, or trivia. It is not known whether a scorer trained on past puzzles
+can learn these connections, or which pretrained embedding suits the task best
+(H1). Second, simple solvers often choose the most similar group, remove its
+words, and repeat, so one wrong choice, such as a red herring, can ruin the rest
+of the board. To our knowledge, this approach has not been directly compared
+with choosing all four groups at once on the same puzzles (H2). Third,
+\citet{samadarshi2024connecting} give models no feedback, and
+\citet{loredolopez2025nyt} find that ``one away'' hints do not consistently help
+language models. No solver we know of uses feedback systematically by ruling
+out every solution the feedback contradicts, or tests which guessing order
+wastes the fewest mistakes (H3).
+
+Finally, prior results are mostly reported as overall accuracy and compared
+with unpaired tests. We compare methods on the same puzzles with paired tests
+and bootstrap confidence intervals, and we break results down by difficulty
+color and group type to show where each method fails.
