@@ -249,6 +249,17 @@ def show_custom_puzzle():
     st.caption(f"Entries: {len(words)}/16")
 
     embedding, scoring = choose_scoring("custom")
+    mode = st.radio(
+        "How to solve",
+        ["Predict all groups", "Play with feedback"],
+        key="custom_mode",
+        horizontal=True,
+    )
+
+    if mode == "Play with feedback":
+        show_custom_feedback(words, embedding, scoring)
+        return
+
     search = st.selectbox(
         "Search",
         ["Greedy", "Whole-board"],
@@ -288,6 +299,124 @@ def show_custom_puzzle():
         "Custom predictions are not checked for correctness because "
         "no answer groups are provided."
     )
+
+
+
+def show_custom_feedback(words, embedding, scoring):
+    """Let the viewer report game responses when no answer key is available."""
+    st.write(
+        "Check each suggested group in your puzzle, then report the response. "
+        "Both One away and Wrong count as a mistake."
+    )
+    temperature = TEMPERATURES[(embedding, scoring)]
+    st.caption(f"Guessing order: confident. Temperature: {temperature}.")
+    selection = (tuple(words), embedding, scoring, temperature)
+    game = st.session_state.get("custom_feedback_game")
+
+    # A game belongs to these exact words and scoring settings.
+    if game and game["selection"] != selection:
+        st.session_state.pop("custom_feedback_game", None)
+        game = None
+
+    if st.button("Start / restart custom game", key="custom_game_start"):
+        st.session_state.pop("custom_feedback_game", None)
+        # A restarted game must not keep a response from an earlier guess.
+        for key in list(st.session_state):
+            if key.startswith("custom_response_"):
+                del st.session_state[key]
+        game = None
+
+        if len(words) != 16:
+            st.error("Enter exactly 16 words or phrases.")
+        elif len({word.casefold() for word in words}) != 16:
+            st.error("Each entry must be unique.")
+        else:
+            with st.spinner("Preparing the player..."):
+                try:
+                    scores = get_scores(words, embedding, scoring)
+                    player = BoardPlayer(
+                        scores, temperature=temperature, use_feedback=True
+                    )
+                    game = {
+                        "selection": selection,
+                        "player": player,
+                        "guess": player.next_guess(),
+                    }
+                    st.session_state["custom_feedback_game"] = game
+                except Exception as error:
+                    st.error(f"Could not start the game: {error}")
+
+    if game is None:
+        st.info("Enter your words and start the game to get the first guess.")
+        return
+
+    player = game["player"]
+    if not player.done() and len(player.boards) > 0:
+        st.subheader("Suggested guess")
+        st.info(group_text(words, game["guess"]))
+        st.write("Click the response to get the next guess:")
+        response = None
+        turn = len(player.history)
+        for column, label, value in zip(
+            st.columns(3),
+            ["Correct", "One away", "Wrong"],
+            ["correct", "one_away", "wrong"],
+        ):
+            if column.button(label, key=f"custom_response_{turn}_{value}"):
+                response = value
+
+        if response is not None:
+            feedback = response
+            with st.spinner("Updating possible boards..."):
+                player.give_feedback(game["guess"], feedback)
+                # Conflicting responses can eliminate every possible board.
+                game["guess"] = (
+                    None if player.done() or len(player.boards) == 0
+                    else player.next_guess()
+                )
+                st.session_state["custom_feedback_game"] = game
+            st.rerun()
+
+    left, right = st.columns(2)
+    left.metric("Groups marked correct", f"{len(player.solved)}/4")
+    right.metric("Mistakes", f"{player.mistakes}/4")
+
+    if len(player.boards) == 0:
+        st.error(
+            "No board matches the responses entered. Check the words and "
+            "responses, then restart the game."
+        )
+    elif len(player.solved) == 4:
+        st.success("All four groups were marked correct.")
+    elif player.done():
+        st.error("Game over: four mistakes.")
+
+    used = {index for group in player.solved for index in group}
+    remaining = [word for index, word in enumerate(words) if index not in used]
+    if remaining:
+        st.subheader("Remaining words")
+        show_board(remaining)
+
+    if player.solved:
+        st.subheader("Groups marked correct")
+        for group in player.solved:
+            st.success(group_text(words, group))
+
+    if player.history:
+        st.subheader("Guess history")
+        st.dataframe(
+            [
+                {
+                    "Turn": turn,
+                    "Guess": group_text(words, guess),
+                    "Response": feedback.replace("_", " "),
+                }
+                for turn, (guess, feedback) in enumerate(player.history, start=1)
+            ],
+            hide_index=True,
+        )
+
+    st.caption("Responses come from you; the app has no answers for this puzzle.")
 
 
 def show_feedback_game(puzzles):
