@@ -6,6 +6,17 @@ This project was very challenging and taught me how to think through designing A
 The biggest lesson for me was how Bayesian reasoning works in practice. In our project we just threw out every board that contradicts the feedback and rescaled the rest. This one change raised the win rate from 17\% to 34\% on the test puzzles.
 I also learned that more training does not always mean a better model. Our trained network did not significantly outperform Numberbatch.
 
-\paragraph{Shamim} \todo{write}
+\paragraph{Shamim}
+I learned that scoring a group and solving the full puzzle are
+different tasks. Our NN sometimes found more correct groups than
+plain similarity, but this did not lead to more completely solved
+puzzles. Whole-board search helped because it considered how all
+four groups fit together.
+
+I also learned why validation and testing need to stay separate.
+We used validation to choose the learning rate and saved epoch,
+then tested the selected models without changing their weights.
+The confidence intervals helped me understand that a higher
+average alone is not enough to show a reliable improvement.
 
 \paragraph{Chris} \todo{write}
