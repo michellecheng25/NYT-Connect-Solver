@@ -6,7 +6,23 @@
 
 \subsection{Strengths}
 % ideas: date-based test split; paired tests on the same puzzles; plays by the real game rules
-\todo{write}
+\paragraph{Choosing the whole board beats choosing one group at a time.}
+The whole-board solver found more real groups than the greedy solver from the
+same scores: 1.24 vs.\ 1.07 groups per puzzle on all 628 puzzles
+($+0.17$ [$+0.10$, $+0.24$], $p < 0.001$), and it solved 11.3\% of puzzles
+instead of 7.3\% ($p < 0.001$). The reason the whole board solver was effective at solving puzzles is 
+because it avoids the trap the greedy solver falls into: the greedy solver can pick a group with one 
+wrong word, leaving the rest of the board unsolvable. The whole board solver avoids this problem because
+it picks every group at once, using each word exacly once.
+
+\paragraph{Using feedback was the most effective part of the solver.}
+The feedback player doubled the share of games won, from 16.8\% to 33.7\% on
+the test puzzles ($+16.8$ points [$+9.5$, $+24.2$], $p < 0.001$). It also found
+0.56 more groups per game (1.97 vs.\ 1.41, $p < 0.001$) and used fewer of its
+four mistakes (3.14 vs.\ 3.42, $p < 0.001$). This scorer is effective because the correct board is usually
+at close to the top of the list of canidate boards, however it is rarely the first on the list. The feedback
+player uses the feedback the game provides of "correct", "wrong, and "one away" to narrow down the list of
+top ranking boards when looking for the correct solution to the puzzle.
 
 \subsection{Limitations}
 % ideas: only 95 test puzzles; embeddings from 2019; no scorer finds wordplay groups;
