@@ -15,10 +15,11 @@ next 15\%), and 95 test puzzles (the newest 15\%).
   \item \textbf{Real groups in the top 10} (H1): how many of a puzzle's four
         real groups are among the 10 highest-scoring candidate groups (0--4).
         This measures the scorer alone, before any solver is applied.
-  \item \textbf{Groups found} (H2, H3): how many of the four real groups the
-        solver or player gets exactly right (0--4).
-  \item \textbf{Puzzles solved} (H2): the share of puzzles where all four
-        groups are right in a single answer.
+  \item \textbf{Groups found} (H1, H2, H3): the number of answer
+        groups found exactly, out of four. For H1 and H2, this is measured
+        after search. For H3, it is measured during gameplay.
+  \item \textbf{Puzzles solved} (H1, H2): the share of puzzles where
+        all four predicted groups are correct in a single answer.
   \item \textbf{Words placed correctly} (H2): partial credit for groups that
         are close but not exact. Each predicted group is matched to a
         different real group so that the total overlap is as large as
@@ -45,9 +46,128 @@ random steps use fixed seeds, so every result can be reproduced exactly.
 
 \subsection{H1: trained vs.\ plain scorer}
 \label{sec:h1}
-% Owner: Shamim
-% source: experiments/hypothesis1_results.md
-\todo{write, table, figure}
+
+We compare plain cosine similarity with a trained neural network
+for GloVe, Sentence-BERT, and Numberbatch. Both scorers are tested
+with greedy and whole-board search on the same 95 test puzzles.
+Within each comparison, we keep the embedding and search method
+fixed and change only the scorer.
+
+All three NNs in the main comparison use eight training examples
+per puzzle: four correct groups, two hard negatives, and two other
+incorrect groups. We report the average number of exact groups
+found and the number of completely solved puzzles. A predicted
+group is correct only when all four words match an answer.
+
+\paragraph{Model selection.}
+We compare learning rates of 0.001 and 0.0003 and select the saved
+epoch using greedy search on the 94 validation puzzles. GloVe and
+Sentence-BERT reach the same best group average at both learning
+rates, so we keep their earlier selected models at 0.001.
+Numberbatch performs better at 0.0003.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+Model & Learning rate & Saved epoch & Groups found (of 4) \\
+\midrule
+GloVe NN & 0.001 & 5 & 0.489 \\
+Sentence-BERT NN & 0.001 & 8 & 0.394 \\
+Numberbatch NN & 0.0003 & 2 & 1.181 \\
+\bottomrule
+\end{tabular}
+\caption{Selected models evaluated on 94 validation puzzles
+using greedy search.}
+\label{tab:h1-validation}
+\end{table}
+
+\paragraph{Test results.}
+Table~\ref{tab:h1-test} compares the selected NNs with plain
+similarity on the test set.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{llcccc}
+\toprule
+ & & \multicolumn{2}{c}{Groups found (of 4)}
+   & \multicolumn{2}{c}{Puzzles solved (of 95)} \\
+Embedding & Search & Similarity & NN & Similarity & NN \\
+\midrule
+GloVe & Greedy & 0.358 & 0.368 & 0 & 0 \\
+GloVe & Whole-board & 0.463 & 0.516 & 3 & 2 \\
+Sentence-BERT & Greedy & 0.389 & 0.411 & 2 & 2 \\
+Sentence-BERT & Whole-board & 0.526 & 0.547 & 5 & 5 \\
+Numberbatch & Greedy & 0.895 & 1.011 & 6 & 6 \\
+Numberbatch & Whole-board & 1.189 & 1.242 & 11 & 10 \\
+\bottomrule
+\end{tabular}
+\caption{Similarity and NN scoring on the same 95 test puzzles.
+Groups found is the average per puzzle. Puzzles solved counts
+complete four-group solutions.}
+\label{tab:h1-test}
+\end{table}
+
+Numberbatch performs best with both scorers, but training adds
+little over plain similarity. With whole-board search, its NN
+finds 118 correct groups across the test set, compared with 113
+for similarity. However, it solves 10 complete puzzles, while
+similarity solves 11.
+
+The trained Numberbatch NN is not significantly better than plain
+Numberbatch similarity in average correct groups. Its paired
+95\% bootstrap intervals include zero for both greedy search
+and whole-board search. The intervals also include zero for
+GloVe and Sentence-BERT. Although the NN averages are slightly
+higher in all six comparisons, these results do not show a
+reliable improvement from training.
+
+\paragraph{More negative examples.}
+For Numberbatch, we also increase the training sample to 20 groups
+per puzzle: four correct groups, eight hard negatives, and eight
+other negatives. Correct examples receive a loss weight of four
+to balance the classes. This changes both the sampling and the
+loss weighting, so we cannot separate their effects.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+ & Validation & \multicolumn{2}{c}{Test groups found}
+ & Test puzzles solved \\
+Training sample & Greedy & Greedy & Whole-board & Whole-board \\
+\midrule
+8 groups & 1.181 & 1.011 & 1.242 & 10/95 \\
+20 groups & 1.277 & 1.000 & 1.274 & 11/95 \\
+\bottomrule
+\end{tabular}
+\caption{Original and larger-sample Numberbatch NNs.
+Group counts are averages out of four. Validation uses 94 puzzles;
+testing uses 95 puzzles.}
+\label{tab:h1-negatives}
+\end{table}
+
+The larger sample raises the validation average from 1.181 to 1.277
+correct groups. On the test set, it performs slightly worse with
+greedy search but slightly better with whole-board search, solving
+one additional puzzle. More negatives therefore do not improve
+test performance consistently across both search methods.
+
+The main comparison uses eight training examples per puzzle for
+all three NNs. The 20-example Numberbatch model is reported
+separately as an additional experiment.
+
+\paragraph{Set-based network.}
+We also try a network that takes the four word vectors directly
+instead of the combined features. With Numberbatch, its best
+validation averages are 0.064 correct groups at learning rate
+0.001 and 0.074 at 0.0003. Neither run solves a complete validation
+puzzle. Since these results are much lower than the feature-based
+network's 1.181 average, we do not use the set-based model in the
+final test comparison.
 
 \subsection{H2: whole-board vs.\ greedy}
 \label{sec:h2}
@@ -182,6 +302,71 @@ chosen on validation for GloVe),
 feedback again finds more groups ($+0.38$, $p < 0.001$) and wins more games (16.7\% vs.\
 7.6\%, $p < 0.001$).
 
+
+\paragraph{Feedback across embeddings and scorers.}
+We extend the Numberbatch comparison above to GloVe and
+Sentence-BERT, using both similarity and trained NN scores.
+Plain Numberbatch results are included again for comparison.
+All configurations use the same 95 test puzzles and confident
+guessing.
+
+Temperatures are selected separately for each scorer on validation.
+Within each row, both players use the same temperature and starting
+scores. The Numberbatch NN uses the larger negative sample.
+None of the NNs is retrained during gameplay.
+
+\begin{table}[H]
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccccc}
+\toprule
+ & & & \multicolumn{2}{c}{Groups found (of 4)}
+       & \multicolumn{2}{c}{Games won (of 95)}
+       & \multicolumn{2}{c}{Mistakes (of 4)} \\
+Embedding & Scoring & Temperature
+ & No updates & Feedback
+ & No updates & Feedback
+ & No updates & Feedback \\
+\midrule
+GloVe & Similarity & 0.05
+ & 0.58 & 0.95 & 6 & 11 & 3.82 & 3.74 \\
+GloVe & NN & 0.20
+ & 0.55 & 1.01 & 3 & 8 & 3.89 & 3.81 \\
+Sentence-BERT & Similarity & 0.05
+ & 0.74 & 0.99 & 8 & 11 & 3.75 & 3.69 \\
+Sentence-BERT & NN & 0.20
+ & 0.65 & 1.02 & 6 & 12 & 3.77 & 3.68 \\
+Numberbatch & Similarity & 0.02
+ & 1.41 & 1.97 & 16 & 32 & 3.42 & 3.14 \\
+Numberbatch & NN & 0.20
+ & 1.45 & 2.09 & 17 & 36 & 3.44 & 3.08 \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Feedback across embeddings and scorers on 95 test puzzles.
+Groups found and mistakes are averages per game.
+Games won counts complete puzzles solved before four mistakes.}
+\label{tab:h3-all-scorers}
+\end{table}
+
+Feedback increases the group average and win count for all six
+scorers. Average mistakes also decrease, although the reductions
+are smaller for GloVe and Sentence-BERT.
+
+Numberbatch with the trained NN has the highest observed win
+count. It solves 36 of 95 puzzles with feedback, compared with 17 without
+updates. That is 19 additional complete puzzles solved. Average mistakes fall
+from 3.44 to 3.08. Its gain in average correct groups is about
+0.64, with a paired 95\% bootstrap interval of approximately
+0.43 to 0.87.
+
+These comparisons show the benefit of feedback within each scorer.
+The higher win count for the Numberbatch NN does not by itself
+establish that NN scoring is better than similarity, since those
+configurations also use different temperatures.
+
+
 \paragraph{Guessing orders.}
 Using the feedback player, we compare the three rules for choosing the next guess on the 95
 test puzzles (Table~\ref{tab:orders}).
@@ -210,4 +395,91 @@ other rules (0.07 to 0.08 fewer, $p = 0.039$ for each), but the differences in g
 significant ($p = 0.25$ against the top board's best group, $p = 0.13$ against a random group).
 Guessing the highest-scoring group of the top board performs about the same as the most
 confident rule in groups found ($-0.01$, $p = 0.86$).
+
+\paragraph{Guessing orders across embeddings and scorers.}
+We apply the same three guessing orders to all six scorers.
+Within each scorer, the orders use the same scores, feedback
+rules, test puzzles, and temperature from
+Table~\ref{tab:h3-all-scorers}. Plain Numberbatch results are
+included again to compare them with the other configurations.
+The random order uses one fixed seed per puzzle.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lllccc}
+\toprule
+Embedding & Scoring & Order
+ & Groups found & Won & Mistakes \\
+\midrule
+GloVe & Similarity & Confident
+ & 0.947 & 11 & 3.737 \\
+ & & Top board, best
+ & 0.895 & 11 & 3.758 \\
+ & & Top board, random
+ & 0.800 & 11 & 3.747 \\
+\midrule
+GloVe & NN & Confident
+ & 1.011 & 8 & 3.811 \\
+ & & Top board, best
+ & 0.947 & 12 & 3.758 \\
+ & & Top board, random
+ & 0.747 & 8 & 3.789 \\
+\midrule
+Sentence-BERT & Similarity & Confident
+ & 0.989 & 11 & 3.695 \\
+ & & Top board, best
+ & 0.842 & 11 & 3.663 \\
+ & & Top board, random
+ & 0.642 & 11 & 3.663 \\
+\midrule
+Sentence-BERT & NN & Confident
+ & 1.021 & 12 & 3.684 \\
+ & & Top board, best
+ & 0.937 & 12 & 3.684 \\
+ & & Top board, random
+ & 0.579 & 9 & 3.726 \\
+\midrule
+Numberbatch & Similarity & Confident
+ & 1.968 & 32 & 3.137 \\
+ & & Top board, best
+ & 1.958 & 29 & 3.211 \\
+ & & Top board, random
+ & 1.558 & 27 & 3.221 \\
+\midrule
+Numberbatch & NN & Confident
+ & 2.095 & 36 & 3.084 \\
+ & & Top board, best
+ & 2.168 & 37 & 3.032 \\
+ & & Top board, random
+ & 1.937 & 36 & 3.042 \\
+\bottomrule
+\end{tabular}
+\caption{Guessing orders with feedback on 95 test puzzles.
+Groups found and mistakes are averages per game.
+Won counts complete puzzles solved.
+The Numberbatch NN uses the larger negative sample.}
+\label{tab:h3-all-orders}
+\end{table}
+
+Confident has the highest group average for five of the six
+scorers. Numberbatch with the NN is the exception: top board,
+best finds 2.168 groups on average and wins 37 games, compared
+with 2.095 groups and 36 wins for confident.
+
+For this Numberbatch NN comparison, the paired 95\% bootstrap
+intervals for both differences include zero. The small lead
+therefore does not establish a clear advantage for top board,
+best.
+
+Top board, random finds fewer groups on average than confident
+for every scorer, but this does not always reduce the number of
+wins. For example, both orders win 36 games with the Numberbatch
+NN. Since the random strategy uses only one seed per puzzle,
+repeated runs would be needed to estimate its typical performance
+more reliably.
+
+The best order depends on the scorer and metric. Confident
+usually finds more groups, while top board, best sometimes wins
+more complete games.
 

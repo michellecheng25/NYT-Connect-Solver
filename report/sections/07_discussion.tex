@@ -24,7 +24,23 @@ at close to the top of the list of canidate boards, however it is rarely the fir
 player uses the feedback the game provides of "correct", "wrong, and "one away" to narrow down the list of
 top ranking boards when looking for the correct solution to the puzzle.
 
+\paragraph{Comparing scoring and search separately.}
+The same group scores can be used by both greedy and whole-board
+search. This lets us compare scorers while keeping search fixed,
+or compare search methods while keeping scores fixed. Testing
+the methods on the same puzzles also makes the comparisons
+easier to interpret.
+
 \subsection{Limitations}
 % ideas: only 95 test puzzles; embeddings from 2019; no scorer finds wordplay groups;
 % group types tagged by one person; the trap-word example (GloVe 82.7% sure of a wrong group)
 \todo{write}
+
+\paragraph{Limits of the trained scorer.}
+The NN's small gains in average correct groups did not lead to
+more complete puzzles being solved, and the paired intervals
+did not show a significant improvement over similarity.
+We trained each setup with one random seed and had only
+439 training puzzles, so the results may depend on the sampled
+negatives and initial weights. More runs would be needed to
+check how stable the training results are.

@@ -39,7 +39,64 @@ Numberbatch, the strongest embedding in H1.
 
 \subsection{Scoring a group (H1)}
 
-\todo{write}
+We compare plain similarity with a small neural network trained to score
+groups of four words. Both methods use the same pretrained embeddings.
+The embeddings stay fixed during training; only the scoring network
+learns from examples of correct and incorrect groups.
+
+\paragraph{Group features.}
+For each group, we calculate the mean and standard deviation of its four
+normalized word vectors, along with the six pairwise cosine similarities.
+These values form the input to the neural network.
+
+\paragraph{Network structure.}
+The combined features give 206 inputs for GloVe, 774 for Sentence-BERT,
+and 606 for Numberbatch. The network has two hidden layers with 128
+and 32 units, each followed by a ReLU activation. Dropout with a rate
+of 0.2 follows the first hidden layer. The final layer produces one
+score for each candidate group. Greedy or whole-board search then
+uses these scores to choose four groups.
+
+\paragraph{Training examples.}
+Each puzzle has 1,820 possible groups of four, but only four match the
+answers. We label correct groups as 1 and incorrect groups as 0.
+We initially train on eight groups per puzzle: the four correct groups,
+two hard negatives, and two other incorrect groups. A hard negative
+has three words from a correct group and one distractor. The other
+negatives have no more than two words from any correct group.
+We sample the negatives again each epoch, so the incorrect examples
+can change between epochs.
+
+\paragraph{Training procedure.}
+We train the network with Adam and binary cross-entropy loss.
+Each batch contains the sampled groups from one puzzle. One epoch
+visits all 439 training puzzles in a shuffled order. The word vectors
+are computed once and reused throughout training.
+
+\medskip
+\noindent
+
+After each epoch, we score all 1,820 candidates for each validation
+puzzle and use greedy search to form four groups. We save the model
+with the highest average number of correct groups. Training stops
+after five epochs without improvement, with a maximum of 30 epochs.
+We compare learning rates of 0.001 and 0.0003.
+
+
+\paragraph{More negative examples.}
+For Numberbatch, we also try a larger training sample: four correct
+groups, eight hard negatives, and eight other incorrect groups per
+puzzle. This gives 20 examples per batch instead of eight.
+We give each correct example a loss weight of four to balance the
+larger number of incorrect examples. The validation results determine
+which model we keep for testing.
+
+\paragraph{Set-based network.}
+We also test a network that takes the four word vectors directly,
+instead of using the mean, standard deviation, and similarity features.
+The same small network processes each word vector. We average its
+four outputs and pass the result through another network to score
+the group. This makes the score independent of the order of the words.
 
 \subsection{Solvers: greedy vs.\ whole-board (H2)}
 
