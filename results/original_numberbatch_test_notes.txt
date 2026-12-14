@@ -1,0 +1,45 @@
+Original Numberbatch controlled test comparison
+==============================================
+Date: 2026-12-13
+This additional comparison was conducted after reviewing initial test results.
+No retraining, extra hyperparameter tuning, or test-based checkpoint selection.
+The checkpoint was previously selected with greedy validation performance.
+All main NN configurations now use the same eight-example sampling scheme;
+learning rates and stopping epochs are still selected separately on validation.
+
+Checkpoint: models/numberbatch_group_scorer_original.pt
+Learning rate: 0.0003; epoch: 2; features: 606.
+Training sample: 4 positive + 2 hard + 2 other negative groups per puzzle.
+Checkpoint SHA256: 5714b2a7f5bda892c4af8ad004d5e99fd98926c10c0c74c6f841f2168150e4ea
+
+Test set: same 95 puzzles, 2024-11-26 through 2025-02-28.
+Read existing cached Hugging Face Arrow data and used the unchanged data
+preparation and date split. IDs and dates matched all existing records.
+Both similarity baselines reproduced every saved per-puzzle group count.
+Scores were predicted with model.eval() and torch.no_grad(); no fitting.
+Greedy and whole-board search used the existing project implementations.
+Each result was checked for four groups covering all 16 indices once.
+
+Results (total exact groups / mean exact groups / complete wins):
+Similarity greedy: 85 / 0.894737 / 6 of 95.
+Original NN greedy: 96 / 1.010526 / 6 of 95.
+Similarity whole: 113 / 1.189474 / 11 of 95.
+Original NN whole: 118 / 1.242105 / 10 of 95.
+More-negatives NN greedy (previous run): 95 / 1.000000 / 6 of 95.
+More-negatives NN whole (previous run): 121 / 1.273684 / 11 of 95.
+
+Original NN minus similarity group gains:
+Greedy: +0.115789; paired 95% CI [-0.010526, +0.252632].
+Whole: +0.052632; paired 95% CI [-0.094737, +0.200000].
+Intervals include zero. These runs do not establish a clear training gain.
+Whole-board minus greedy, original NN: +0.231579 groups;
+95% CI [+0.094737, +0.378947].
+Paired bootstrap: 10,000 resamples, seed 42, existing analyze_test.py;
+not adjusted for multiple comparisons.
+
+Updated main one-shot CSVs preserve their schema and other methods' rows.
+The 380-row original Numberbatch detail file includes both scoring methods.
+The prior 12-configuration results and comparisons are retained under
+*_more_negatives.csv. No feedback or guessing-order experiments were rerun.
+The frontend live scorer still uses the more-negatives checkpoint; its
+saved one-shot table is the controlled comparison. The UI labels this.

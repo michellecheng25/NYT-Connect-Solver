@@ -15,11 +15,13 @@ from src.solving.search import greedy_search
 from src.solving.solvers import whole_board
 
 
-# Models selected using validation results, before testing.
+# Feature-based models trained with 4 correct + 4 incorrect groups per puzzle.
+# The original Numberbatch model was selected by validation before initial testing.
+# Its controlled test comparison was added after the initial results were reviewed.
 CHECKPOINTS = {
     "glove": "models/glove_group_scorer.pt",
     "sbert": "models/sbert_group_scorer.pt",
-    "numberbatch": "models/numberbatch_group_scorer_more_negatives.pt",
+    "numberbatch": "models/numberbatch_group_scorer_original.pt",
 }
 
 SOLVERS = {

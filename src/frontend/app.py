@@ -569,7 +569,10 @@ def show_results():
     st.subheader("One-shot test results")
     st.write(
         "All 12 configurations used the same 95 held-out test puzzles. "
-        "The tables below read saved results."
+        "The tables below read saved results. The Numberbatch NN in this "
+        "one-shot comparison is the original model trained with eight groups "
+        "per puzzle. Live solver predictions and the saved gameplay results "
+        "still use the more-negatives variant."
     )
 
     summary_path = ROOT / "results/test_summary.csv"

@@ -110,17 +110,19 @@ python train.py --embedding numberbatch --more-negatives
 Check the settings at the top of `train.py` before running.
 
 The selected GloVe and Sentence-BERT NNs used learning rate 0.001.
-The selected Numberbatch NN used 0.0003 with more negative examples.
+The original Numberbatch NN used 0.0003 with the same eight-group sample.
+A separate Numberbatch model used more negatives; the existing gameplay
+experiments and live frontend still use that variant.
 
 The best model is saved based on validation performance. Running training
 again can overwrite that experiment's checkpoint.
 
-Selected models:
+Models in the main one-shot comparison:
 
 ```text
 models/glove_group_scorer.pt
 models/sbert_group_scorer.pt
-models/numberbatch_group_scorer_more_negatives.pt
+models/numberbatch_group_scorer_original.pt
 ```
 
 We also tested a set-based network:
@@ -155,7 +157,7 @@ Compare plain similarity and NN scoring on validation puzzles:
 python -m experiments.compare_validation \
   --embedding numberbatch \
   --search whole \
-  --checkpoint models/numberbatch_group_scorer_more_negatives.pt
+  --checkpoint models/numberbatch_group_scorer_original.pt
 ```
 
 The final scoring and search experiment:
@@ -221,3 +223,21 @@ Use the temperatures selected on validation:
 
 Some summary tables are rounded. The per-puzzle CSV files contain the
 values used for exact calculations.
+
+## Original Numberbatch controlled comparison
+
+On December 13, 2026, after reviewing the initial test results, we evaluated
+the previously saved original Numberbatch NN without retraining or retuning.
+The main one-shot CSVs now compare NNs trained with the same eight-example
+sampling scheme. The previous complete comparison is preserved in
+`results/test_summary_more_negatives.csv`,
+`results/test_per_puzzle_more_negatives.csv`, and
+`results/test_comparisons_more_negatives.csv`.
+
+The original model's standalone results are in
+`results/test_original_numberbatch_summary.csv` and
+`results/test_original_numberbatch_per_puzzle.csv`.
+See `results/original_numberbatch_test_notes.txt` for provenance and checks.
+Feedback and guessing-order results still use the more-negatives model.
+The live frontend predictions also still use that model; its saved one-shot
+results table displays the controlled comparison with the original model.

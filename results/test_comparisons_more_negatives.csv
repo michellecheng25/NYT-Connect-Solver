@@ -1,0 +1,25 @@
+comparison,metric,puzzles,mean_difference,ci_lower,ci_upper
+"glove, greedy: NN minus similarity",correct_groups,95,0.010526315789473684,-0.06315789473684211,0.09473684210526316
+"glove, greedy: NN minus similarity",fully_solved,95,0.0,0.0,0.0
+"glove, whole: NN minus similarity",correct_groups,95,0.05263157894736842,-0.042105263157894736,0.1368421052631579
+"glove, whole: NN minus similarity",fully_solved,95,-0.010526315789473684,-0.031578947368421054,0.0
+"sbert, greedy: NN minus similarity",correct_groups,95,0.021052631578947368,-0.05263157894736842,0.09473684210526316
+"sbert, greedy: NN minus similarity",fully_solved,95,0.0,0.0,0.0
+"sbert, whole: NN minus similarity",correct_groups,95,0.021052631578947368,-0.031578947368421054,0.08421052631578947
+"sbert, whole: NN minus similarity",fully_solved,95,0.0,0.0,0.0
+"numberbatch, greedy: NN minus similarity",correct_groups,95,0.10526315789473684,0.0,0.22105263157894736
+"numberbatch, greedy: NN minus similarity",fully_solved,95,0.0,-0.031578947368421054,0.031578947368421054
+"numberbatch, whole: NN minus similarity",correct_groups,95,0.08421052631578947,-0.010526315789473684,0.17894736842105263
+"numberbatch, whole: NN minus similarity",fully_solved,95,0.0,0.0,0.0
+"glove, similarity: whole minus greedy",correct_groups,95,0.10526315789473684,-0.010526315789473684,0.24210526315789474
+"glove, similarity: whole minus greedy",fully_solved,95,0.031578947368421054,0.0,0.07368421052631578
+"glove, nn: whole minus greedy",correct_groups,95,0.14736842105263157,0.042105263157894736,0.2631578947368421
+"glove, nn: whole minus greedy",fully_solved,95,0.021052631578947368,0.0,0.05263157894736842
+"sbert, similarity: whole minus greedy",correct_groups,95,0.1368421052631579,0.010526315789473684,0.28421052631578947
+"sbert, similarity: whole minus greedy",fully_solved,95,0.031578947368421054,0.0,0.07368421052631578
+"sbert, nn: whole minus greedy",correct_groups,95,0.1368421052631579,0.021052631578947368,0.2736842105263158
+"sbert, nn: whole minus greedy",fully_solved,95,0.031578947368421054,0.0,0.07368421052631578
+"numberbatch, similarity: whole minus greedy",correct_groups,95,0.29473684210526313,0.15789473684210525,0.4421052631578947
+"numberbatch, similarity: whole minus greedy",fully_solved,95,0.05263157894736842,0.010526315789473684,0.10526315789473684
+"numberbatch, nn: whole minus greedy",correct_groups,95,0.2736842105263158,0.15789473684210525,0.4
+"numberbatch, nn: whole minus greedy",fully_solved,95,0.05263157894736842,0.010526315789473684,0.10526315789473684

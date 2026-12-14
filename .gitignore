@@ -18,3 +18,8 @@ NYT Connections Project Proposal.pdf
 !results/guess_order_validation_summary.csv
 !results/guess_order_test_summary.csv
 !results/h3_*.csv
+# Preserve both the controlled comparison and the additional experiment.
+!results/test_*_more_negatives.csv
+!results/test_original_numberbatch_*.csv
+!results/original_numberbatch_test_notes.txt
+!results/selected_models_before_original_comparison.txt
