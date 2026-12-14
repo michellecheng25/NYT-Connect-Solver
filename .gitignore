@@ -1,10 +1,25 @@
 venv/
+.venv/
 __pycache__/
 *.pyc
 .env
 data/
 .DS_Store
-results/*
-!results/.gitkeep
 TODO.md
 NYT Connections Project Proposal.pdf
+
+results/*
+!results/.gitkeep
+!results/selected_models.txt
+!results/test_summary.csv
+!results/test_per_puzzle.csv
+!results/test_comparisons.csv
+!results/feedback_settings.txt
+!results/feedback_test_summary.csv
+!results/guess_order_validation_summary.csv
+!results/guess_order_test_summary.csv
+!results/h3_*.csv
+!results/test_*_more_negatives.csv
+!results/test_original_numberbatch_*.csv
+!results/original_numberbatch_test_notes.txt
+!results/selected_models_before_original_comparison.txt

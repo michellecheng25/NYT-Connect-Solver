@@ -12,8 +12,8 @@ The script throws out every board that disagrees with the answer and suggests th
 import argparse
 import numpy as np
 from src.embeddings import get_embedding
-from src.scorer import plain_similarity, COMBINATIONS
-from src.solvers import BoardPlayer, GROUP_INDEX
+from src.scoring.scorer import plain_similarity, COMBINATIONS
+from src.solving.solvers import BoardPlayer, GROUP_INDEX
 
 FEEDBACK = {"c": "correct", "o": "one_away", "w": "wrong"}
 

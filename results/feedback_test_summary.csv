@@ -1,0 +1,13 @@
+embedding,scoring,temperature,feedback_updates,puzzles,average_groups,fully_solved,win_rate_percent,average_mistakes
+glove,similarity,0.05,without,95,0.58,6,6.3,3.82
+glove,similarity,0.05,with,95,0.95,11,11.6,3.74
+glove,nn,0.2,without,95,0.55,3,3.2,3.89
+glove,nn,0.2,with,95,1.01,8,8.4,3.81
+sbert,similarity,0.05,without,95,0.74,8,8.4,3.75
+sbert,similarity,0.05,with,95,0.99,11,11.6,3.69
+sbert,nn,0.2,without,95,0.65,6,6.3,3.77
+sbert,nn,0.2,with,95,1.02,12,12.6,3.68
+numberbatch,similarity,0.02,without,95,1.41,16,16.8,3.42
+numberbatch,similarity,0.02,with,95,1.97,32,33.7,3.14
+numberbatch,nn,0.2,without,95,1.45,17,17.9,3.44
+numberbatch,nn,0.2,with,95,2.09,36,37.9,3.08

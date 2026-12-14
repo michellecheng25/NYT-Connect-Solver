@@ -1,0 +1,5 @@
+embedding,scoring,search,puzzles,average_correct_groups,fully_solved,solve_rate
+numberbatch,similarity,greedy,95,0.8947368421052632,6,0.06315789473684211
+numberbatch,similarity,whole,95,1.1894736842105262,11,0.11578947368421053
+numberbatch,nn,greedy,95,1.0105263157894737,6,0.06315789473684211
+numberbatch,nn,whole,95,1.2421052631578948,10,0.10526315789473684

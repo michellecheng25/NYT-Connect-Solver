@@ -1,0 +1,44 @@
+Model selection and evaluation records
+======================================
+
+Data: 439 training, 94 validation, 95 test puzzles, split by date.
+Frozen embeddings; feature NN hidden layers 128 and 32; dropout 0.2.
+Adam; maximum 30 epochs; patience 5; training seed 42.
+Selection metric: average exact groups on validation with greedy search.
+
+Main one-shot comparison: all NNs use 4 correct, 2 hard-negative,
+and 2 other-negative examples per puzzle (positive loss weight 1).
+
+GloVe: models/glove_group_scorer.pt
+Learning rate 0.001; epoch 5; validation average 0.489/4.
+Sentence-BERT: models/sbert_group_scorer.pt
+Learning rate 0.001; epoch 8; validation average 0.394/4.
+Both learning rates tied for these two embeddings; earlier selections retained.
+Numberbatch: models/numberbatch_group_scorer_original.pt
+Learning rate 0.0003; epoch 2; validation average 1.181/4; 9/94 wins.
+Numberbatch at 0.001: validation 1.160/4; 8/94 wins.
+The original and lr_0.0003 Numberbatch checkpoints are identical.
+
+Additional Numberbatch experiment:
+models/numberbatch_group_scorer_more_negatives.pt
+4 correct + 8 hard negatives + 8 other negatives; positive loss weight 4.
+Learning rate 0.0003; epoch 1; greedy validation 1.277/4, 10/94 wins.
+Whole-board validation 1.447/4, 14/94 wins.
+This variant remains in the existing feedback and guessing-order runs,
+and the live frontend solver. It is not silently relabeled as the original.
+
+2026-12-13 additional controlled comparison:
+After inspecting the initial test results, the saved original Numberbatch
+checkpoint was evaluated on the same 95 test puzzles, with no retraining,
+retuning, or checkpoint selection based on test results.
+Main test_summary.csv, test_per_puzzle.csv and test_comparisons.csv now
+use this original checkpoint for the Numberbatch NN.
+Previous complete one-shot results are preserved in the corresponding
+*_more_negatives.csv files. GloVe, Sentence-BERT, and all similarity
+rows are unchanged. Feedback and guessing-order files are unchanged.
+
+Original Numberbatch test results:
+Greedy: 96 groups, average 1.010526/4, 6/95 fully solved.
+Whole-board: 118 groups, average 1.242105/4, 10/95 fully solved.
+Similarity checks reproduce the existing results exactly on every puzzle.
+See original_numberbatch_test_notes.txt for provenance and limitations.

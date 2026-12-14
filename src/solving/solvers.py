@@ -1,5 +1,5 @@
 import numpy as np
-from src.scorer import COMBINATIONS
+from src.scoring.scorer import COMBINATIONS
 
 # each candidate group as a 16-bit mask of its board positions, e.g. {0,1,2,3} -> 0b1111
 MASKS = np.array([sum(1 << i for i in g) for g in COMBINATIONS])

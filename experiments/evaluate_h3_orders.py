@@ -13,11 +13,13 @@ import argparse
 import csv
 import os
 import numpy as np
+import torch
 from src.data import load_puzzles, date_split
 from src.embeddings import get_embedding
-from src.scorer import plain_similarity
-from src.solvers import play_boards, board_totals
-from evaluate_h2 import bootstrap_ci, paired_test, fmt
+from src.scoring.model import GroupScorer
+from src.solving.solvers import play_boards, board_totals
+from experiments.evaluate_h2 import bootstrap_ci, paired_test, fmt
+from experiments.evaluate_h3 import CHECKPOINTS, score_puzzle
 
 COLORS = ["yellow", "green", "blue", "purple"]
 METRICS = ["groups_found", "won", "mistakes"]
@@ -29,6 +31,7 @@ def main():
     parser.add_argument("--embedding", default="numberbatch")
     parser.add_argument("--split", default="all", choices=["train", "val", "test", "all"])
     parser.add_argument("--temperature", type=float, default=0.05)
+    parser.add_argument("--scoring", default="similarity", choices=["similarity", "nn"])
     args = parser.parse_args()
 
     splits = dict(zip(["train", "val", "test"], date_split(load_puzzles())))
@@ -37,9 +40,23 @@ def main():
     split_of = [s for s in names for _ in splits[s]]
     wv = get_embedding(args.embedding)
 
+    # Load the trained scorer only when NN scoring is selected.
+    model = None
+    if args.scoring == "nn":
+        checkpoint = torch.load(
+            CHECKPOINTS[args.embedding], map_location="cpu", weights_only=True
+        )
+        if checkpoint["embedding"] != args.embedding:
+            raise ValueError("Checkpoint embedding does not match.")
+        if checkpoint.get("architecture", "features") != "features":
+            raise ValueError("Expected a feature-based NN checkpoint.")
+        model = GroupScorer(checkpoint["input_dim"])
+        model.load_state_dict(checkpoint["model_state_dict"])
+        model.eval()
+
     results = {o: [] for o, _ in ORDERS}
     for i, p in enumerate(puzzles):
-        scores = plain_similarity(p["words"], wv)
+        scores = score_puzzle(p["words"], wv, model)
         # shared by all three players
         totals = board_totals(scores)
         for o, _ in ORDERS:
@@ -51,7 +68,7 @@ def main():
 
     n = len(puzzles)
     arr = {o: {m: np.array([r[m] for r in rs], dtype=float) for m in METRICS} for o, rs in results.items()}
-    print(f"{args.embedding}, plain similarity, feedback, T={args.temperature}, {n} puzzles ({args.split}: "
+    print(f"{args.embedding}, {args.scoring}, feedback, T={args.temperature}, {n} puzzles ({args.split}: "
           f"{puzzles[0]['date']} to {puzzles[-1]['date']})\n")
 
     print("=== 1. mean [95% bootstrap CI] ===")
@@ -95,7 +112,8 @@ def main():
 
     #per-puzzle results, for plots and error analysis
     os.makedirs("results", exist_ok=True)
-    path = f"results/h3_orders_{args.embedding}_{args.split}.csv"
+    # Separate files for each scoring method and temperature.
+    path = f"results/h3_orders_{args.embedding}_{args.scoring}_{args.split}_T{args.temperature:g}.csv"
     with open(path, "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["date", "split"] + [f"{o}_{m}" for o, _ in ORDERS for m in METRICS])

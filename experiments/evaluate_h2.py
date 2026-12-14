@@ -16,8 +16,8 @@ import numpy as np
 from scipy.stats import wilcoxon
 from src.data import load_puzzles, date_split
 from src.embeddings import get_embedding
-from src.scorer import plain_similarity, COMBINATIONS
-from src.solvers import whole_board, greedy_board, all_partitions, board_totals, GROUP_INDEX
+from src.scoring.scorer import plain_similarity, COMBINATIONS
+from src.solving.solvers import whole_board, greedy_board, all_partitions, board_totals, GROUP_INDEX
 
 COLORS = ["yellow", "green", "blue", "purple"]
 METRICS = ["groups_found", "solved", "words_correct"]
