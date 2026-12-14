@@ -223,21 +223,3 @@ Use the temperatures selected on validation:
 
 Some summary tables are rounded. The per-puzzle CSV files contain the
 values used for exact calculations.
-
-## Original Numberbatch controlled comparison
-
-On December 13, 2026, after reviewing the initial test results, we evaluated
-the previously saved original Numberbatch NN without retraining or retuning.
-The main one-shot CSVs now compare NNs trained with the same eight-example
-sampling scheme. The previous complete comparison is preserved in
-`results/test_summary_more_negatives.csv`,
-`results/test_per_puzzle_more_negatives.csv`, and
-`results/test_comparisons_more_negatives.csv`.
-
-The original model's standalone results are in
-`results/test_original_numberbatch_summary.csv` and
-`results/test_original_numberbatch_per_puzzle.csv`.
-See `results/original_numberbatch_test_notes.txt` for provenance and checks.
-Feedback and guessing-order results still use the more-negatives model.
-The live frontend predictions also still use that model; its saved one-shot
-results table displays the controlled comparison with the original model.
