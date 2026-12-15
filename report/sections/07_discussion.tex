@@ -13,15 +13,15 @@ same scores: 1.24 vs.\ 1.07 groups per puzzle on all 628 puzzles
 instead of 7.3\% ($p < 0.001$). The reason the whole board solver was effective at solving puzzles is 
 because it avoids the trap the greedy solver falls into: the greedy solver can pick a group with one 
 wrong word, leaving the rest of the board unsolvable. The whole board solver avoids this problem because
-it picks every group at once, using each word exacly once.
+it picks every group at once, using each word exactly once.
 
 \paragraph{Using feedback was the most effective part of the solver.}
 The feedback player doubled the share of games won, from 16.8\% to 33.7\% on
 the test puzzles ($+16.8$ points [$+9.5$, $+24.2$], $p < 0.001$). It also found
 0.56 more groups per game (1.97 vs.\ 1.41, $p < 0.001$) and used fewer of its
-four mistakes (3.14 vs.\ 3.42, $p < 0.001$). This scorer is effective because the correct board is usually
-at close to the top of the list of canidate boards, however it is rarely the first on the list. The feedback
-player uses the feedback the game provides of "correct", "wrong, and "one away" to narrow down the list of
+four mistakes (3.14 vs.\ 3.42, $p < 0.001$). We believe this works because the correct board is often ranked near the top of the
+candidate boards, but not first. The feedback
+player uses the feedback the game provides of ``correct'', ``wrong'', and ``one away'' to narrow down the list of
 top ranking boards when looking for the correct solution to the puzzle.
 
 \paragraph{Comparing scoring and search separately.}
@@ -38,8 +38,27 @@ easier to interpret.
 \paragraph{Limits of the trained scorer.}
 The NN's small gains in average correct groups did not lead to
 more complete puzzles being solved, and the paired intervals
-did not show a significant improvement over similarity.
+did not show a significant improvement over similarity in groups found.
 We trained each setup with one random seed and had only
 439 training puzzles, so the results may depend on the sampled
 negatives and initial weights. More runs would be needed to
 check how stable the training results are.
+
+\paragraph{Small test set.}
+Our test set only has 95 puzzles, so smaller differences are hard to
+detect. For example, the whole-board solver solved 11.6\% of test
+puzzles instead of 6.3\%, but this difference was not significant
+($p = 0.06$).
+
+\paragraph{The embeddings only capture meaning.}
+All of our scorers are built on word embeddings, which place words
+close together when they have similar meanings. They cannot see
+spelling, sound, or trivia, so groups based on wordplay or cultural
+knowledge almost never get a high score
+(Section~\ref{sec:challenges}).
+
+
+\paragraph{Group types tagged by one person.}
+The group types (meaning, knowledge, wordplay, fill in the blank)
+were labeled by hand by one team member. Some groups could fit more
+than one type, so another person might label them differently.

@@ -5,22 +5,12 @@
 \subsection{Challenges}
 
 \paragraph{Many connections are not about meaning.}
-The hardest problem in the project is one we could not solve. Every scorer we built rests on
-word embeddings which measure similarity of meaning. A large share of
-Connections groups are not linked by meaning at all. On our 100 tagged test groups, the best
-scorer, plain Numberbatch, misses every single knowledge group (18 of 18) and every single
-wordplay group (15 of 15), and 11 of 12 fill-in-the-blank groups. Across all 45 non-meaning
-groups it fails on 44, or 98\%, against 56\% of the meaning groups. The effect is clearest on
-purple, the hardest color, where Numberbatch's average rank for the real group is 969 out of
-1{,}820, which is worse than ranking the groups at random, and where no real group ever
-reaches the top 10. A solver that cannot see spelling, sound, or cultural knowledge is capped
-well below a human player, and no amount of training on past puzzles lifted that cap.
+The hardest problem in the project was one we could not solve. Every scorer we built rests on word embeddings, which measure similarity of meaning, but many Connections groups are linked by spelling, sound, or cultural knowledge instead. As Section 5.3 shows, almost none of these groups reached the top 10 under any scorer, and training did not change that.
 
 
 \paragraph{Did Not Prove First Hypothesis.}
 We expected training to beat plain similarity, and expected the gain to be largest on
-the non-meaning groups described. However, training helped only GloVe, the
-weakest embedding on meaning groups. There were no improvements on Numberbatch or Sentence-BERT.
+the non-meaning groups described. However, training did not significantly increase the number of groups found or puzzles solved for any embedding. It ranked meaning groups slightly higher, but it did not help the wordplay, knowledge, or fill-in-the-blank groups at all (Table~\ref{tab:h1-types}).
 
 
 \paragraph{Training and model design.}

@@ -124,7 +124,7 @@ After each guess, the player throws out every board that disagrees with the game
   \item \textbf{one away}: keep only boards where exactly three of the guessed words are in the same group;
   \item \textbf{wrong}: keep only boards where no three of the guessed words are in the same group.
 \end{itemize}
-The probabilities of the boards that are left are then scaled up so they add up to 100\%, the group totals are recalcuated, and the player picks its next guess from them. The game ends when all four groups are found or after four mistakes.
+The probabilities of the boards that are left are then scaled up so they add up to 100\%, the group totals are recalculated, and the player picks its next guess from them. The game ends when all four groups are found or after four mistakes.
 
 \paragraph{Player without feedback.}
 To see how much the feedback helps, we compare against a player that starts with exactly the same probabilities but never updates them. It still follows the rules: words from a solved group leave the board, and it never repeats a guess. But it ignores what ``one away'' and ``wrong'' tell it. Because both players start from the same scores, any difference between them comes from using the feedback.
