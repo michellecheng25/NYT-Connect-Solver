@@ -147,12 +147,9 @@ on the test puzzles.}
 \label{tab:h1-types}
 \end{table}
 
-These results do not support the second part of H1. Training
-helped meaning groups the most: GloVe rose from 10.9\% to 20.0\%
+These results do not support the second part our hypothesis that training will help non meaning groups. Training helped meaning groups the most: GloVe rose from 10.9\% to 20.0\%
 and Numberbatch from 43.6\% to 47.3\%. On the other three types,
-almost nothing changed. No wordplay group reached the top 10 under
-any scorer, and across all 45 non-meaning groups, no scorer placed
-more than 2 in its top 10. This makes sense because the NN's
+almost nothing changed. This makes sense because the NN's
 inputs are built only from word embeddings, which capture meaning.
 If the embeddings cannot see spelling, sound, or trivia, the NN
 cannot learn it either.
